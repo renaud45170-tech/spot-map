@@ -1,0 +1,333 @@
+<title>Gazette du Lundi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* Layout: une colonne de lecture (articles) + barre d'éditions en haut ; cartes article avec actions de copie groupées en pied */
+:root {
+  --bg: #f5f6f1;
+  --surface: #ffffff;
+  --ink: #1d2a22;
+  --muted: #5d6b61;
+  --line: #d9ded5;
+  --field: #2f5d46;      /* vert plaine de Versailles */
+  --field-soft: #e3ece5;
+  --ochre: #b8741a;      /* blé mûr */
+  --ochre-soft: #f6ead8;
+  --ok: #2f7a4b;
+  --ok-soft: #e1f1e6;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131a16; --surface: #1b241f; --ink: #e6ece7; --muted: #9aa89f; --line: #2e3a33;
+    --field: #7fbf9b; --field-soft: #22332a; --ochre: #e0a453; --ochre-soft: #352a1b;
+    --ok: #7fcf9c; --ok-soft: #1f3327; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131a16; --surface: #1b241f; --ink: #e6ece7; --muted: #9aa89f; --line: #2e3a33;
+  --field: #7fbf9b; --field-soft: #22332a; --ochre: #e0a453; --ochre-soft: #352a1b;
+  --ok: #7fcf9c; --ok-soft: #1f3327; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 64px;
+}
+.wrap { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+header.top { display: flex; flex-direction: column; gap: 10px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(32px, 6vw, 48px); line-height: 1.02; margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--field); }
+.lede { margin: 0; color: var(--muted); max-width: 62ch; }
+.communes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.communes span { font-size: 13px; padding: 2px 10px; border-radius: 999px; background: var(--field-soft); color: var(--field); }
+
+.editions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.editions button {
+  font: 600 14px var(--font-body); border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  padding: 7px 14px; border-radius: 8px; cursor: pointer; font-variant-numeric: tabular-nums;
+}
+.editions button[aria-pressed="true"] { background: var(--field); border-color: var(--field); color: var(--bg); }
+.editions button:focus-visible, .btn:focus-visible, .toggle input:focus-visible + span { outline: 2px solid var(--ochre); outline-offset: 2px; }
+
+.summary { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; padding-block: 12px; border-block: 1px solid var(--line); font-size: 15px; }
+.summary b { font-family: var(--font-display); font-size: 20px; font-variant-numeric: tabular-nums; }
+.summary .note { color: var(--muted); font-size: 14px; flex-basis: 100%; }
+
+.status { color: var(--muted); padding: 24px; border: 1px dashed var(--line); border-radius: 10px; text-align: center; }
+
+.list { display: flex; flex-direction: column; gap: 20px; }
+article.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+article.card.done { opacity: .72; }
+.card-head { padding: 18px 20px 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
+.tag { padding: 2px 9px; border-radius: 6px; background: var(--field-soft); color: var(--field); font-weight: 600; }
+.tag.cat { background: var(--ochre-soft); color: var(--ochre); }
+.tag.when { background: transparent; color: var(--muted); font-weight: 400; font-family: var(--font-mono); font-size: 12px; padding-left: 0; }
+.prio { font-family: var(--font-mono); font-size: 12px; color: var(--ochre); }
+h2.title { font-family: var(--font-display); font-weight: 700; font-size: clamp(20px, 3.4vw, 26px); line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+.chapo { margin: 0; font-weight: 600; max-width: 68ch; }
+details.body { padding: 0 20px; }
+details.body summary { cursor: pointer; color: var(--field); font-weight: 600; padding-block: 10px; list-style: none; }
+details.body summary::-webkit-details-marker { display: none; }
+details.body summary::before { content: "▸ "; }
+details.body[open] summary::before { content: "▾ "; }
+.prose { max-width: 68ch; display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px; }
+.prose p { margin: 0; }
+.prose h3 { font-family: var(--font-display); font-size: 17px; margin: 8px 0 0; }
+.prose dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; }
+.prose dt { color: var(--muted); }
+.prose dd { margin: 0; min-width: 0; }
+.prose .q { font-weight: 600; }
+.seo { font-size: 13px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+.seo code { font-family: var(--font-mono); font-size: 12px; color: var(--ink); white-space: pre-wrap; word-break: break-word; }
+.check { font-size: 13px; background: var(--ochre-soft); color: var(--ink); padding: 8px 12px; border-radius: 8px; }
+.check b { color: var(--ochre); }
+.sources { font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.sources a { color: var(--field); word-break: break-all; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 14px 20px 18px; border-top: 1px solid var(--line); margin-top: 12px; background: color-mix(in srgb, var(--field-soft) 45%, var(--surface)); }
+.btn { font: 600 14px var(--font-body); border: 1px solid var(--field); background: var(--surface); color: var(--field); padding: 7px 12px; border-radius: 8px; cursor: pointer; }
+.btn.primary { background: var(--field); color: var(--bg); }
+.btn.copied { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+.toggle { margin-left: auto; display: inline-flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; user-select: none; }
+.toggle input { width: 18px; height: 18px; accent-color: var(--ok); }
+
+.fallback { width: 100%; font-family: var(--font-mono); font-size: 12px; min-height: 140px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); padding: 10px; }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-direction: column; gap: 6px; }
+@media (max-width: 520px) { .toggle { margin-left: 0; flex-basis: 100%; } .prose dl { grid-template-columns: 1fr; } .prose dt { margin-top: 6px; } }
+@media (prefers-reduced-motion: no-preference) { .btn, .editions button { transition: background-color .15s, color .15s; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">Veille locale · Agence Villepreux</div>
+    <h1>La gazette <em>du lundi</em></h1>
+    <p class="lede">Chaque lundi matin, les actualités positives de votre secteur, rédigées en articles courts prêts à coller sur le site de l'agence. Cochez « Publié » une fois l'article en ligne.</p>
+    <div class="communes" aria-label="Communes suivies">
+      <span>Villepreux</span><span>Les Clayes-sous-Bois</span><span>Plaisir</span><span>Fontenay-le-Fleury</span><span>Bois-d'Arcy</span><span>Chavenay</span><span>Saint-Nom-la-Bretèche</span><span>Rennemoulin</span><span>Noisy-le-Roi</span><span>Thiverval-Grignon</span><span>Élancourt</span><span>Saint-Cyr-l'École</span>
+    </div>
+  </header>
+
+  <nav class="editions" id="editions" aria-label="Éditions"></nav>
+  <section class="summary" id="summary" hidden></section>
+  <div class="status" id="status">Chargement des articles…</div>
+  <section class="list" id="list" aria-live="polite"></section>
+
+  <footer>
+    <span>Nouvelle édition générée automatiquement chaque lundi vers 6 h. Les dates viennent des sites des mairies et de la presse locale : vérifiez les lignes signalées « À vérifier » avant publication.</span>
+    <span>Conseil : publiez 2 ou 3 articles par semaine plutôt que tous d'un coup, et ajoutez une photo de l'événement si vous en avez une.</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const state = { articles: [], editions: {}, current: null, canWrite: true, db: null };
+  const MONTHS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+
+  function frDate(iso) {
+    if (!iso || typeof iso !== "string") return "";
+    const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return iso;
+    return parseInt(m[3], 10) + " " + MONTHS[parseInt(m[2], 10) - 1] + " " + m[1];
+  }
+  function esc(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function arr(v) { return Array.isArray(v) ? v : []; }
+
+  // ---- Formats de copie ----
+  function asText(a) {
+    const out = [a.titre, "", a.chapo, ""];
+    arr(a.corps).forEach((b) => { if (b && b.h) out.push(b.h.toUpperCase()); else out.push(String(b)); out.push(""); });
+    if (arr(a.infos).length) { out.push("Infos pratiques"); arr(a.infos).forEach((i) => out.push("- " + i.label + " : " + i.valeur)); out.push(""); }
+    if (arr(a.faq).length) { out.push("Questions fréquentes"); arr(a.faq).forEach((f) => { out.push(f.q); out.push(f.r); out.push(""); }); }
+    if (a.conclusion) out.push(a.conclusion);
+    return out.join("\n").trim();
+  }
+  function asHtml(a) {
+    const out = ["<h2>" + esc(a.titre) + "</h2>", "<p><strong>" + esc(a.chapo) + "</strong></p>"];
+    arr(a.corps).forEach((b) => { if (b && b.h) out.push("<h3>" + esc(b.h) + "</h3>"); else out.push("<p>" + esc(b) + "</p>"); });
+    if (arr(a.infos).length) {
+      out.push("<h3>Infos pratiques</h3>", "<ul>");
+      arr(a.infos).forEach((i) => out.push("  <li><strong>" + esc(i.label) + " :</strong> " + esc(i.valeur) + "</li>"));
+      out.push("</ul>");
+    }
+    if (arr(a.faq).length) {
+      out.push("<h3>Questions fréquentes</h3>");
+      arr(a.faq).forEach((f) => out.push("<h4>" + esc(f.q) + "</h4>", "<p>" + esc(f.r) + "</p>"));
+    }
+    if (a.conclusion) out.push("<p><em>" + esc(a.conclusion) + "</em></p>");
+    const ld = asSchema(a);
+    if (ld) out.push("", ld);
+    return out.join("\n");
+  }
+  function asSchema(a) {
+    const graph = [];
+    const ev = a.evenement;
+    if (ev && ev.nom && ev.debut) {
+      const e = {
+        "@type": "Event", name: ev.nom, startDate: ev.debut, endDate: ev.fin || ev.debut,
+        eventStatus: "https://schema.org/EventScheduled",
+        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+        location: { "@type": "Place", name: ev.lieu || a.ville, address: { "@type": "PostalAddress", streetAddress: ev.adresse || undefined, addressLocality: a.ville, postalCode: ev.code_postal || undefined, addressRegion: "Yvelines", addressCountry: "FR" } },
+        description: a.chapo
+      };
+      if (ev.organisateur) e.organizer = { "@type": "Organization", name: ev.organisateur };
+      if (ev.gratuit) e.isAccessibleForFree = true;
+      graph.push(e);
+    }
+    if (arr(a.faq).length) {
+      graph.push({ "@type": "FAQPage", mainEntity: arr(a.faq).map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.r } })) });
+    }
+    if (!graph.length) return "";
+    const json = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }, null, 2).replace(/</g, "\\u003c");
+    return '<script type="application/ld+json">\n' + json + "\n</" + "script>";
+  }
+
+  async function copy(btn, text, label) {
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.classList.add("copied"); btn.textContent = "Copié ✓";
+      setTimeout(() => { btn.classList.remove("copied"); btn.textContent = label; }, 1800);
+    } catch (e) {
+      const card = btn.closest("article");
+      let ta = card.querySelector("textarea.fallback");
+      if (!ta) { ta = document.createElement("textarea"); ta.className = "fallback"; ta.readOnly = true; ta.setAttribute("aria-label", "Texte à copier"); card.querySelector(".actions").after(ta); }
+      ta.value = text; ta.focus(); ta.select();
+      btn.textContent = "Sélectionné : Ctrl+C";
+      setTimeout(() => { btn.textContent = label; }, 2500);
+    }
+  }
+
+  // ---- Rendu ----
+  function renderEditions() {
+    const nav = $("editions"); nav.replaceChildren();
+    const keys = Object.keys(groupByEdition()).sort().reverse();
+    keys.forEach((k, i) => {
+      const b = el("button", null, (i === 0 ? "Cette semaine · " : "") + frDate(k));
+      b.type = "button"; b.setAttribute("aria-pressed", String(k === state.current));
+      b.addEventListener("click", () => { state.current = k; try { localStorage.setItem("gazette-edition", k); } catch (e) {} render(); });
+      nav.appendChild(b);
+    });
+  }
+  function groupByEdition() {
+    const g = {};
+    state.articles.forEach((a) => { const k = a.edition || "?"; (g[k] = g[k] || []).push(a); });
+    return g;
+  }
+  function render() {
+    const groups = groupByEdition();
+    const keys = Object.keys(groups).sort().reverse();
+    if (!keys.length) {
+      $("status").hidden = false;
+      $("status").textContent = "Aucun article pour l'instant. La première édition apparaîtra ici dès sa rédaction (chaque lundi matin).";
+      $("list").replaceChildren(); $("summary").hidden = true; $("editions").replaceChildren();
+      return;
+    }
+    if (!state.current || !groups[state.current]) {
+      let saved = null; try { saved = localStorage.getItem("gazette-edition"); } catch (e) {}
+      state.current = saved && groups[saved] && saved === keys[0] ? saved : keys[0];
+    }
+    $("status").hidden = true;
+    renderEditions();
+    const items = groups[state.current].slice().sort((a, b) => (a.priorite || 9) - (b.priorite || 9) || String(a.titre).localeCompare(String(b.titre)));
+    const done = items.filter((a) => a.publie).length;
+    const ed = state.editions[state.current];
+    const sum = $("summary"); sum.hidden = false; sum.replaceChildren();
+    const s1 = el("span"); s1.append(el("b", null, String(items.length)), " articles");
+    const s2 = el("span"); s2.append(el("b", null, String(done)), " publiés");
+    const s3 = el("span"); s3.append(el("b", null, String(items.length - done)), " à publier");
+    sum.append(s1, s2, s3);
+    if (ed && ed.note) sum.append(el("span", "note", ed.note));
+
+    const list = $("list"); list.replaceChildren();
+    items.forEach((a) => list.appendChild(card(a)));
+  }
+
+  function card(a) {
+    const c = el("article", "card" + (a.publie ? " done" : ""));
+    const head = el("div", "card-head");
+    const meta = el("div", "meta");
+    meta.append(el("span", "tag", a.ville || "Secteur"));
+    if (a.categorie) meta.append(el("span", "tag cat", a.categorie));
+    if (a.evenement && a.evenement.debut) {
+      const d1 = frDate(a.evenement.debut), d2 = a.evenement.fin && a.evenement.fin.slice(0, 10) !== a.evenement.debut.slice(0, 10) ? frDate(a.evenement.fin) : "";
+      meta.append(el("span", "tag when", d2 ? d1 + " → " + d2 : d1));
+    }
+    if (a.priorite === 1) meta.append(el("span", "prio", "★ à publier en premier"));
+    head.append(meta, el("h2", "title", a.titre), el("p", "chapo", a.chapo));
+    c.append(head);
+
+    const det = el("details", "body");
+    det.append(el("summary", null, "Lire l'article complet"));
+    const prose = el("div", "prose");
+    arr(a.corps).forEach((b) => prose.append(b && b.h ? el("h3", null, b.h) : el("p", null, String(b))));
+    if (arr(a.infos).length) {
+      prose.append(el("h3", null, "Infos pratiques"));
+      const dl = el("dl"); arr(a.infos).forEach((i) => dl.append(el("dt", null, i.label), el("dd", null, i.valeur))); prose.append(dl);
+    }
+    if (arr(a.faq).length) {
+      prose.append(el("h3", null, "Questions fréquentes"));
+      arr(a.faq).forEach((f) => { prose.append(el("p", "q", f.q), el("p", null, f.r)); });
+    }
+    if (a.conclusion) prose.append(el("p", null, a.conclusion));
+    if (a.a_verifier) { const ck = el("div", "check"); ck.append(el("b", null, "À vérifier avant publication : "), a.a_verifier); prose.append(ck); }
+    const seo = el("div", "seo");
+    if (a.meta_description) { seo.append(el("span", null, "Méta-description (" + a.meta_description.length + " car.) :")); seo.append(el("code", null, a.meta_description)); }
+    if (arr(a.mots_cles).length) { seo.append(el("span", null, "Mots-clés :")); seo.append(el("code", null, arr(a.mots_cles).join(", "))); }
+    if (seo.childNodes.length) prose.append(seo);
+    if (arr(a.sources).length) {
+      const s = el("div", "sources"); s.append(el("span", null, "Sources :"));
+      arr(a.sources).forEach((u) => { if (typeof u === "string" && u.startsWith("https://")) { const l = el("a", null, u.replace(/^https:\/\/(www\.)?/, "").slice(0, 60)); l.href = u; l.target = "_blank"; l.rel = "noopener"; s.append(l); } });
+      prose.append(s);
+    }
+    det.append(prose); c.append(det);
+
+    const act = el("div", "actions");
+    const mk = (label, cls, fn) => { const b = el("button", "btn" + (cls ? " " + cls : ""), label); b.type = "button"; b.addEventListener("click", () => copy(b, fn(), label)); act.append(b); };
+    mk("Copier le texte", "primary", () => asText(a));
+    mk("Copier en HTML", "", () => asHtml(a));
+    mk("Copier le titre", "", () => a.titre || "");
+    if (a.meta_description) mk("Copier la méta", "", () => a.meta_description);
+
+    const lab = el("label", "toggle");
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.id = "pub-" + a._id; cb.checked = !!a.publie; cb.disabled = !state.db || !state.canWrite;
+    cb.addEventListener("change", async () => {
+      cb.disabled = true;
+      try { await state.db.doc("articles/" + a._id).update({ publie: cb.checked, publie_le: cb.checked ? new Date().toISOString().slice(0, 10) : null }); }
+      catch (e) { cb.checked = !cb.checked; if (e && e.code === "invalid_argument") state.canWrite = false; }
+      cb.disabled = !state.canWrite;
+    });
+    lab.append(cb, el("span", null, "Publié sur mon site"));
+    act.append(lab);
+    c.append(act);
+    return c;
+  }
+
+  // ---- Données ----
+  async function start() {
+    if (!window.claude || !window.claude.use) { $("status").textContent = "Ouvrez cette page depuis claude.ai pour voir les articles."; return; }
+    const db = await window.claude.use("db");
+    if (!db) { $("status").textContent = "Connectez-vous à claude.ai pour afficher les articles."; return; }
+    state.db = db;
+    try { const user = await window.claude.use("user"); const w = user ? await user.can("data.write") : null; if (w === false) state.canWrite = false; } catch (e) {}
+    let loaded = false;
+    const timer = setTimeout(() => { if (!loaded) $("status").textContent = "Les articles ne répondent pas encore. Vérifiez votre connexion, la page se mettra à jour toute seule."; }, 10000);
+    db.collection("editions").onSnapshot((snap) => {
+      const m = {}; snap.docs.forEach((d) => { m[d.id] = d.data(); }); state.editions = m; if (loaded) render();
+    }, () => {});
+    db.collection("articles").onSnapshot((snap) => {
+      state.articles = snap.docs.map((d) => Object.assign({ _id: d.id }, d.data()));
+      if (!snap.metadata.fromCache) { loaded = true; clearTimeout(timer); }
+      if (state.articles.length || loaded) render();
+    }, (e) => { clearTimeout(timer); $("status").hidden = false; $("status").textContent = "Impossible de charger les articles pour le moment (" + (e && e.code ? e.code : "erreur") + ")."; });
+  }
+  start();
+})();
+</script>
