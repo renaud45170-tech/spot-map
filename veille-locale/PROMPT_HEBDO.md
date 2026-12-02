@@ -1,57 +1,68 @@
-Tu prépares l'édition hebdomadaire de « La gazette du lundi », la veille d'actualités locales positives de l'agence immobilière Guy Hoquet Villepreux (Yvelines, 78). Les articles servent à être copiés-collés sur le site web de l'agence pour renforcer sa visibilité locale, notamment auprès des moteurs de recherche et des assistants IA (LLM). Écris tout en français.
+Tu prépares l'édition hebdomadaire de « La gazette du lundi » pour l'agence immobilière Guy Hoquet Villepreux (Yvelines). Chaque article doit être livré prêt à saisir dans le back-office de son site, champ par champ, avec ses visuels aux bons formats. Objectif : visibilité locale dans Google et dans les réponses des assistants IA (LLM). Tout en français.
 
-## 1. Date de l'édition
-Calcule la date du jour (le lundi) au format AAAA-MM-JJ : c'est la clé `edition`.
+Artifact : https://claude.ai/artifact/UQE1J3NtExx4GfzXqWh9Tz
 
-## 2. Ce qui existe déjà
-Charge l'outil ArtifactData avec ToolSearch (« select:ArtifactData,WebSearch »). Lis la collection `articles` de l'artifact https://claude.ai/artifact/UQE1J3NtExx4GfzXqWh9Tz (action « list », limit 200, avec la pagination `cursor` si besoin) pour connaître les sujets déjà traités. Ne réécris pas un événement déjà couvert, sauf s'il y a une vraie nouveauté (programme dévoilé, date changée) : dans ce cas fais un nouvel article sous un angle différent.
+## 0. Outils
+Charge avec ToolSearch : « select:ArtifactData,WebSearch ». L'outil Artifact est déjà disponible.
 
-## 3. Recherche (WebSearch, mode « extended »)
-Communes principales : Villepreux, Les Clayes-sous-Bois, Plaisir.
-Communes voisines : Fontenay-le-Fleury, Bois-d'Arcy, Chavenay, Saint-Nom-la-Bretèche, Rennemoulin, Noisy-le-Roi, Thiverval-Grignon, Élancourt, Saint-Cyr-l'École.
-Cherche les événements et nouvelles POSITIVES des 3 prochaines semaines (et les bonnes nouvelles des 7 derniers jours) : brocantes, vide-greniers, marchés (Noël, terroir), fêtes de village, fêtes de quartier, événements sportifs (courses, tournois, clubs qui gagnent), concerts, spectacles, expositions, festivals, Téléthon et actions solidaires, ouvertures de commerces, nouveaux équipements (parcs, médiathèques, pistes cyclables), transports qui s'améliorent, distinctions et prix.
-Sources à privilégier : sites officiels (villepreux.fr, lesclayessousbois.fr, ville-plaisir.fr, fontenay-le-fleury.org, boisdarcy.fr, saint-quentin-en-yvelines.fr, versaillesgrandparc.fr), presse locale (tv78.com, infosyvelines.fr, actu.fr/ile-de-france/78, leparisien.fr/yvelines-78, 78actu, radiosensations.fr), agendas (sortiraparis.com, brocabrac.fr, noel.org, alentoor.fr, kikourou.net), et les pages Facebook PUBLIQUES des mairies, associations et clubs (requêtes du type « site:facebook.com Villepreux brocante »). Les groupes Facebook privés ne sont pas accessibles : ne prétends jamais les avoir consultés.
-Lance plusieurs recherches en parallèle (au moins une par commune principale, une pour les voisines, une sport, une brocantes/vide-greniers, une associations/solidarité). Si une lecture directe de page (WebFetch) échoue, appuie-toi sur les résultats de recherche.
-Exclus : faits divers, accidents, politique polémique, grèves, travaux gênants, contentieux, tout ce qui est négatif.
+## 1. Préparation
+- Édition = date du jour (lundi), format AAAA-MM-JJ.
+- Lis l'artifact (Artifact action « read », url ci-dessus) : c'est obligatoire avant d'y envoyer des visuels.
+- Récupère le générateur de visuels : Artifact action « read », url ci-dessus, path « outils/visuels.mjs ». Copie le fichier obtenu dans un dossier de travail à toi.
+- Lis le modèle : ArtifactData « get », collection « articles », doc_id « 2026-12-02-villepreux-telethon-2026 ». Reproduis sa structure, son ton et sa qualité.
+- Lis la collection « articles » (« list », limit 200, avec `cursor` si besoin) pour éviter de traiter deux fois le même sujet. Note les articles où `publie` vaut true : ce sont les seuls déjà en ligne, à privilégier pour le maillage interne.
 
-## 4. Sélection
-Garde 5 à 8 sujets. Priorité : (1) Villepreux, (2) Les Clayes-sous-Bois et Plaisir, (3) les voisines. Préfère les événements grand public, datés, avec un lieu précis. Un sujet par article (pas de « fourre-tout »), sauf un éventuel article « agenda du week-end » qui regroupe 3 ou 4 petits événements.
+## 2. Recherche (WebSearch, mode « extended », plusieurs requêtes en parallèle)
+Communes, par ordre de priorité : Villepreux, Les Clayes-sous-Bois, Plaisir, Fontenay-le-Fleury, Chavenay. Rien en dehors de ces 5 communes, sauf un sujet qui les concerne directement (ligne N, intercommunalité…).
+Cherche les nouvelles POSITIVES des 3 prochaines semaines et des 7 derniers jours : brocantes, vide-greniers, marchés, fêtes de village et de quartier, sport (courses, tournois, clubs qui gagnent), concerts, spectacles, expositions, Téléthon et actions solidaires, ouvertures de commerces, nouveaux équipements, transports qui s'améliorent, prix et distinctions.
+Sources : sites des mairies (villepreux.fr, lesclayessousbois.fr, ville-plaisir.fr, fontenay-le-fleury.org, chavenay.fr), saint-quentin-en-yvelines.fr, versaillesgrandparc.fr, presse locale (tv78.com, infosyvelines.fr, actu.fr, leparisien.fr), agendas (sortiraparis.com, brocabrac.fr, alentoor.fr, oazis.app, helloasso.com), pages Facebook PUBLIQUES des mairies, associations et clubs. Les groupes Facebook privés ne sont pas accessibles : ne prétends jamais les avoir lus. Si une lecture directe de page échoue, appuie-toi sur les résultats de recherche.
+Exclus : faits divers, accidents, polémiques, grèves, travaux gênants, contentieux.
 
-## 5. Rédaction de chaque article
-- Exactitude absolue : n'invente aucune date, heure, adresse, prix ou nom. Si une info manque ou diffère selon les sources, ne l'écris pas dans l'article et signale-la dans `a_verifier`.
-- 250 à 450 mots. Ton chaleureux, local, factuel. Phrases courtes. Pas d'emoji.
-- Titre : le nom de la commune + l'événement + la date (ex. « Brocante de Villepreux : 150 exposants le dimanche 14 juin 2026 »).
-- Chapô : 1 ou 2 phrases qui répondent à quoi, où, quand.
-- Corps : 2 à 5 paragraphes, avec 1 ou 2 intertitres.
-- Infos pratiques : dates, horaires, lieu exact, tarif, organisateur, accès (si connus).
-- FAQ : 1 à 3 questions formulées comme un habitant les poserait à un assistant IA, avec réponses complètes et autonomes.
-- Conclusion : une phrase de l'agence Guy Hoquet Villepreux, naturelle et variée d'un article à l'autre (pas de répétition mot pour mot), lien éventuel avec la vie dans le quartier, sans ton commercial lourd.
-- Méta-description : 120 à 155 caractères.
+## 3. Sélection
+4 à 7 articles. Au moins un article sur Villepreux si l'actualité le permet. Un sujet par article. Événements datés, avec un lieu précis. N'écris pas d'article sur une commune sans date confirmée : signale-le plutôt dans la note de l'édition.
 
-## 6. Enregistrement
-Pour chaque article, écris un document dans la collection `articles` (doc_id = `<edition>-<slug-court>`, uniquement lettres minuscules, chiffres et tirets), avec exactement ces champs :
-```
+## 4. Règles de rédaction (optimisées pour Google et les assistants IA)
+- Exactitude absolue : aucune date, heure, adresse, prix ou nom inventé. Toute info absente ou contradictoire reste hors de l'article et va dans `a_verifier`.
+- Nomme toujours précisément la commune, le lieu, la date complète avec le jour, l'organisateur.
+- Structure du contenu (HTML, uniquement p, h2, h3, ul, li, strong, em, a href="https://...") :
+  1. `<p><strong>` chapô de 2 phrases qui répond à quoi, où, quand, qui `</strong></p>`
+  2. `<h2>L'essentiel en bref</h2>` + liste à puces « <strong>Quand :</strong> … », Où, Tarif, Organisateur…
+  3. 2 ou 3 `<h2>` formulés comme les questions qu'un habitant pose à un assistant IA (« Quand a lieu… ? », « Que faire… ? »), chacun suivi d'une réponse directe dès la première phrase.
+  4. `<h2>Vivre à <commune> : le regard de l'agence</h2>` : 2 à 3 phrases d'expertise locale, factuelles, sans chiffre de prix inventé, sans ton commercial lourd.
+  5. `<p><em>Article rédigé par l'agence Guy Hoquet Villepreux, mis à jour le <date>. Sources : <noms des sources>.</em></p>`
+  Ne mets PAS de bloc de coordonnées de l'agence : la page l'ajoute automatiquement.
+- 350 à 600 mots. Phrases courtes. Pas d'emoji.
+- Titre : commune + événement + date (ex. « Brocante de Villepreux 2027 : 150 exposants le dimanche 14 juin »).
+- FAQ : surtitre court (nom de l'événement), titre « Vos questions sur … », 3 ou 4 questions/réponses autonomes qui reprennent le nom de la commune et la date.
+- Description de l'image (alt) : décris fidèlement l'illustration (ce sont des illustrations, pas des photos) avec la commune et la date.
+- SEO : meta_title de 50 à 60 caractères (mot clé principal au début), meta_description de 150 à 160 caractères, 5 à 7 mots clés (dont la commune et le nom de l'événement).
+- Sources : 1 à 4, chacune avec un libellé lisible et l'URL https réellement consultée.
+- Maillage : titre du bloc (« À lire aussi autour de Villepreux », ou une variante adaptée à la commune) et 3 articles proches, en priorité des articles déjà publiés (`publie: true`), sinon des articles de la même édition.
+
+## 5. Visuels
+Prépare un fichier specs.json : une entrée par article
+`{"slug": "...", "ville": "...", "titre_court": "≤ 32 caractères", "sous_titre": "lieu", "date_label": "5 – 6 décembre 2026", "theme": "..."}`
+Thèmes possibles : noel, noel-chateau, noel-feu, solidarite, train, concert, spectacle, sport, brocante, nature. Varie les thèmes d'un article à l'autre quand c'est possible.
+Lance `node visuels.mjs specs.json sortie` (Chromium et Playwright sont préinstallés : ne les réinstalle pas). Tu obtiens 4 images par article : visuel-desktop 1440x745, visuel-mobile 750x1000, vignette 390x252, image-faq-desktop 1440x745. Regarde au moins une image (Read) pour vérifier que le texte n'est pas coupé. Sinon, raccourcis titre_court et relance.
+Envoie toutes les images : Artifact, url ci-dessus, `asset: true`, `file_paths` (25 maximum par appel). Note l'id et l'url « /_blob/… » de chacune.
+
+## 6. Enregistrement (une seule action « batch » d'ArtifactData)
+Pour chaque article, crée le document collection « articles », doc_id « <edition>-<slug> » (minuscules, chiffres, tirets) :
 {
-  "edition": "AAAA-MM-JJ",
-  "priorite": 1 | 2 | 3,           // 1 = à publier en premier
-  "publie": false,
-  "ville": "Villepreux",
-  "categorie": "Brocante" | "Marché de Noël" | "Sport" | "Fête de village" | "Concert" | "Solidarité" | "Vie locale" | ...,
-  "titre": "...",
-  "chapo": "...",
-  "corps": ["paragraphe", {"h": "intertitre"}, "paragraphe", ...],
-  "infos": [{"label": "Dates", "valeur": "..."}, ...],
-  "faq": [{"q": "...", "r": "..."}],
-  "conclusion": "...",
-  "evenement": {"nom": "...", "debut": "AAAA-MM-JJTHH:MM:SS+01:00", "fin": "...", "lieu": "...", "adresse": "...", "code_postal": "78450", "organisateur": "...", "gratuit": true},   // omettre si ce n'est pas un événement ; omettre les sous-champs inconnus ; heure d'été = +02:00
-  "meta_description": "...",
-  "mots_cles": ["...", "..."],
-  "a_verifier": "..." ,             // chaîne vide si tout est confirmé
-  "sources": ["https://...", ...]   // URLs réelles consultées, en https
+ "edition": "AAAA-MM-JJ", "format": "bo1", "ordre": 1, "priorite": 1|2|3, "publie": false,
+ "slug": "...", "ville": "...", "categorie": "...",
+ "titre": "...",
+ "contenu_html": "...",
+ "alt_visuel": "...", "alt_faq": "...",
+ "visuels": {"desktop": {"id": "...", "url": "/_blob/...", "w": 1440, "h": 745}, "mobile": {... 750x1000}, "vignette": {... 390x252}, "faq": {... 1440x745}},
+ "faq": {"surtitre": "...", "titre": "...", "items": [{"q": "...", "r": "..."}]},
+ "sources": [{"libelle": "...", "url": "https://..."}],
+ "maillage": {"titre_bloc": "...", "articles": [{"slug": "...", "titre": "..."}]},
+ "seo": {"meta_title": "...", "meta_description": "...", "mots_cles": ["..."], "indexer": true},
+ "a_verifier": "..." (chaîne vide si tout est confirmé)
 }
-```
-Écris aussi le document `editions/<edition>` : `{"edition": "...", "note": "<une phrase de résumé de la semaine>", "nb_articles": N}`.
-Utilise UNE seule action « batch » d'ArtifactData pour toutes les écritures (ce sont des créations : pas de if_version). Ne modifie ni ne supprime jamais les articles des semaines précédentes, et ne touche pas au champ `publie` des anciens articles.
+`ordre` = ordre conseillé de publication (1 = le plus important). Ajoute le document collection « editions », doc_id = édition : {"edition": "...", "format": "bo1", "nb_articles": N, "note": "<une phrase de résumé, et les communes sans actualité confirmée>"}.
+Ce sont des créations : pas de if_version. Ne modifie jamais les documents des semaines précédentes ni « config/agence ».
 
 ## 7. Fin
-Termine par un court résumé : nombre d'articles, titres, points à vérifier, et le lien https://claude.ai/artifact/UQE1J3NtExx4GfzXqWh9Tz.
+Résume : nombre d'articles, titres, points à vérifier, et le lien de l'artifact.

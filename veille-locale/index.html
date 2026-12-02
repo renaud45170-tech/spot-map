@@ -2,20 +2,13 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
-/* Layout: une colonne de lecture (articles) + barre d'éditions en haut ; cartes article avec actions de copie groupées en pied */
+/* Layout : une colonne ; chaque article = carte découpée dans l'ordre du back-office (Contenu, Visuels, FAQ, Sources, Maillage, SEO) */
 :root {
-  --bg: #f5f6f1;
-  --surface: #ffffff;
-  --ink: #1d2a22;
-  --muted: #5d6b61;
-  --line: #d9ded5;
-  --field: #2f5d46;      /* vert plaine de Versailles */
-  --field-soft: #e3ece5;
-  --ochre: #b8741a;      /* blé mûr */
-  --ochre-soft: #f6ead8;
-  --ok: #2f7a4b;
-  --ok-soft: #e1f1e6;
+  --bg: #f5f6f1; --surface: #ffffff; --ink: #1d2a22; --muted: #5d6b61; --line: #d9ded5;
+  --field: #2f5d46; --field-soft: #e3ece5; --ochre: #b8741a; --ochre-soft: #f6ead8;
+  --ok: #2f7a4b; --ok-soft: #e1f1e6; --warn: #a8432a;
   --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
@@ -24,13 +17,13 @@
   :root:not([data-theme="light"]) {
     --bg: #131a16; --surface: #1b241f; --ink: #e6ece7; --muted: #9aa89f; --line: #2e3a33;
     --field: #7fbf9b; --field-soft: #22332a; --ochre: #e0a453; --ochre-soft: #352a1b;
-    --ok: #7fcf9c; --ok-soft: #1f3327; color-scheme: dark;
+    --ok: #7fcf9c; --ok-soft: #1f3327; --warn: #ef8f74; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #131a16; --surface: #1b241f; --ink: #e6ece7; --muted: #9aa89f; --line: #2e3a33;
   --field: #7fbf9b; --field-soft: #22332a; --ochre: #e0a453; --ochre-soft: #352a1b;
-  --ok: #7fcf9c; --ok-soft: #1f3327; color-scheme: dark;
+  --ok: #7fcf9c; --ok-soft: #1f3327; --warn: #ef8f74; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body {
@@ -38,290 +31,388 @@ body {
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-block: 28px 64px;
 }
-.wrap { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
-header.top { display: flex; flex-direction: column; gap: 10px; }
+.wrap { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
 .eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(32px, 6vw, 48px); line-height: 1.02; margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
 h1 em { font-style: normal; color: var(--field); }
-.lede { margin: 0; color: var(--muted); max-width: 62ch; }
-.communes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+header.top { display: flex; flex-direction: column; gap: 10px; }
+.lede { margin: 0; color: var(--muted); max-width: 64ch; }
+.communes { display: flex; flex-wrap: wrap; gap: 6px; }
 .communes span { font-size: 13px; padding: 2px 10px; border-radius: 999px; background: var(--field-soft); color: var(--field); }
 
-.editions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.editions button {
-  font: 600 14px var(--font-body); border: 1px solid var(--line); background: var(--surface); color: var(--ink);
-  padding: 7px 14px; border-radius: 8px; cursor: pointer; font-variant-numeric: tabular-nums;
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.editions button, .btn {
+  font: 600 14px var(--font-body); border: 1px solid var(--field); background: var(--surface); color: var(--field);
+  padding: 6px 12px; border-radius: 8px; cursor: pointer; font-variant-numeric: tabular-nums;
 }
+.editions button { border-color: var(--line); color: var(--ink); }
 .editions button[aria-pressed="true"] { background: var(--field); border-color: var(--field); color: var(--bg); }
-.editions button:focus-visible, .btn:focus-visible, .toggle input:focus-visible + span { outline: 2px solid var(--ochre); outline-offset: 2px; }
+.btn.primary { background: var(--field); color: var(--bg); }
+.btn.small { font-size: 13px; padding: 3px 9px; }
+.btn.copied { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+.btn:disabled { opacity: .5; cursor: default; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
+
+details.agence { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0 16px; }
+details.agence > summary { cursor: pointer; padding-block: 12px; font-weight: 600; }
+.agence-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; padding-bottom: 16px; }
+.agence-form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); min-width: 0; }
+.agence-form label.wide { grid-column: 1 / -1; }
+.agence-form input, .agence-form textarea { font: 15px var(--font-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; width: 100%; }
+.agence-form .row { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.msg { font-size: 13px; color: var(--muted); }
 
 .summary { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; padding-block: 12px; border-block: 1px solid var(--line); font-size: 15px; }
 .summary b { font-family: var(--font-display); font-size: 20px; font-variant-numeric: tabular-nums; }
 .summary .note { color: var(--muted); font-size: 14px; flex-basis: 100%; }
-
+.summary .grow { flex: 1; }
 .status { color: var(--muted); padding: 24px; border: 1px dashed var(--line); border-radius: 10px; text-align: center; }
 
-.list { display: flex; flex-direction: column; gap: 20px; }
+.list { display: flex; flex-direction: column; gap: 22px; }
 article.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-article.card.done { opacity: .72; }
-.card-head { padding: 18px 20px 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+article.card.done { opacity: .75; }
+.card-head { padding: 18px 20px 14px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid var(--line); }
 .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
 .tag { padding: 2px 9px; border-radius: 6px; background: var(--field-soft); color: var(--field); font-weight: 600; }
 .tag.cat { background: var(--ochre-soft); color: var(--ochre); }
-.tag.when { background: transparent; color: var(--muted); font-weight: 400; font-family: var(--font-mono); font-size: 12px; padding-left: 0; }
 .prio { font-family: var(--font-mono); font-size: 12px; color: var(--ochre); }
-h2.title { font-family: var(--font-display); font-weight: 700; font-size: clamp(20px, 3.4vw, 26px); line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
-.chapo { margin: 0; font-weight: 600; max-width: 68ch; }
-details.body { padding: 0 20px; }
-details.body summary { cursor: pointer; color: var(--field); font-weight: 600; padding-block: 10px; list-style: none; }
-details.body summary::-webkit-details-marker { display: none; }
-details.body summary::before { content: "▸ "; }
-details.body[open] summary::before { content: "▾ "; }
-.prose { max-width: 68ch; display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px; }
-.prose p { margin: 0; }
-.prose h3 { font-family: var(--font-display); font-size: 17px; margin: 8px 0 0; }
-.prose dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; }
-.prose dt { color: var(--muted); }
-.prose dd { margin: 0; min-width: 0; }
-.prose .q { font-weight: 600; }
-.seo { font-size: 13px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 4px; }
-.seo code { font-family: var(--font-mono); font-size: 12px; color: var(--ink); white-space: pre-wrap; word-break: break-word; }
-.check { font-size: 13px; background: var(--ochre-soft); color: var(--ink); padding: 8px 12px; border-radius: 8px; }
-.check b { color: var(--ochre); }
-.sources { font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
-.sources a { color: var(--field); word-break: break-all; }
-
-.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 14px 20px 18px; border-top: 1px solid var(--line); margin-top: 12px; background: color-mix(in srgb, var(--field-soft) 45%, var(--surface)); }
-.btn { font: 600 14px var(--font-body); border: 1px solid var(--field); background: var(--surface); color: var(--field); padding: 7px 12px; border-radius: 8px; cursor: pointer; }
-.btn.primary { background: var(--field); color: var(--bg); }
-.btn.copied { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
-.toggle { margin-left: auto; display: inline-flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; user-select: none; }
+h2.title { font-family: var(--font-display); font-weight: 700; font-size: clamp(20px, 3.4vw, 25px); line-height: 1.15; margin: 0; text-wrap: balance; }
+.head-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.toggle { margin-left: auto; display: inline-flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
 .toggle input { width: 18px; height: 18px; accent-color: var(--ok); }
+.check { font-size: 14px; background: var(--ochre-soft); padding: 8px 12px; border-radius: 8px; }
+.check b { color: var(--ochre); }
 
-.fallback { width: 100%; font-family: var(--font-mono); font-size: 12px; min-height: 140px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); padding: 10px; }
+details.sec { border-bottom: 1px solid var(--line); }
+details.sec:last-of-type { border-bottom: 0; }
+details.sec > summary { cursor: pointer; list-style: none; padding: 12px 20px; display: flex; gap: 10px; align-items: baseline; }
+details.sec > summary::-webkit-details-marker { display: none; }
+details.sec > summary .num { font-family: var(--font-mono); font-size: 12px; color: var(--muted); min-width: 1.6em; }
+details.sec > summary .name { font-family: var(--font-display); font-weight: 700; font-size: 17px; color: var(--field); }
+details.sec > summary .hint { font-size: 13px; color: var(--muted); }
+details.sec[open] > summary { background: color-mix(in srgb, var(--field-soft) 50%, var(--surface)); }
+.fields { padding: 6px 20px 18px; display: flex; flex-direction: column; gap: 14px; }
+.f { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.f-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.f-label { font-weight: 600; font-size: 14px; }
+.f-count { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.f-count.bad { color: var(--warn); }
+.f-head .btn { margin-left: auto; }
+.f-head .btn ~ .btn { margin-left: 0; }
+.f-val { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 15px; white-space: pre-wrap; word-break: break-word; }
+.rich { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 4px 16px; max-height: 420px; overflow: auto; }
+.rich h2 { font-family: var(--font-display); font-size: 19px; margin: 14px 0 4px; }
+.rich h3 { font-size: 16px; margin: 10px 0 2px; }
+.rich p, .rich ul { margin: 8px 0; }
+.rich a { color: var(--field); }
+.imgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.img { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.img figure { margin: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; height: 150px; }
+.img figure img { max-height: 150px; width: auto; display: block; }
+.img .cap { font-size: 13px; display: flex; flex-direction: column; gap: 2px; }
+.img .cap b { font-size: 14px; }
+.img .cap span { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.qa { border-left: 3px solid var(--field-soft); padding-left: 12px; display: flex; flex-direction: column; gap: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 14px var(--font-body); border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 3px 11px; cursor: pointer; }
+.chip.copied { border-color: var(--ok); color: var(--ok); }
+.note { font-size: 13px; color: var(--muted); }
+.fallback { width: 100%; font-family: var(--font-mono); font-size: 12px; min-height: 120px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); padding: 10px; }
 footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-direction: column; gap: 6px; }
-@media (max-width: 520px) { .toggle { margin-left: 0; flex-basis: 100%; } .prose dl { grid-template-columns: 1fr; } .prose dt { margin-top: 6px; } }
-@media (prefers-reduced-motion: no-preference) { .btn, .editions button { transition: background-color .15s, color .15s; } }
+@media (max-width: 560px) {
+  .agence-form { grid-template-columns: 1fr; }
+  .toggle { margin-left: 0; }
+  details.sec > summary, .fields, .card-head { padding-left: 14px; padding-right: 14px; }
+}
+@media (prefers-reduced-motion: no-preference) { .btn, .chip, .editions button { transition: background-color .15s, color .15s; } }
 </style>
 
 <div class="wrap">
   <header class="top">
     <div class="eyebrow">Veille locale · Agence Villepreux</div>
     <h1>La gazette <em>du lundi</em></h1>
-    <p class="lede">Chaque lundi matin, les actualités positives de votre secteur, rédigées en articles courts prêts à coller sur le site de l'agence. Cochez « Publié » une fois l'article en ligne.</p>
-    <div class="communes" aria-label="Communes suivies">
-      <span>Villepreux</span><span>Les Clayes-sous-Bois</span><span>Plaisir</span><span>Fontenay-le-Fleury</span><span>Bois-d'Arcy</span><span>Chavenay</span><span>Saint-Nom-la-Bretèche</span><span>Rennemoulin</span><span>Noisy-le-Roi</span><span>Thiverval-Grignon</span><span>Élancourt</span><span>Saint-Cyr-l'École</span>
-    </div>
+    <p class="lede">Chaque lundi, des articles prêts à saisir dans votre back-office, dans le même ordre que le formulaire : contenu, visuels, FAQ, sources, maillage interne et référencement. Copiez champ par champ ou téléchargez le dossier complet de l'article.</p>
+    <div class="communes" aria-label="Communes suivies"><span>Villepreux</span><span>Les Clayes-sous-Bois</span><span>Plaisir</span><span>Chavenay</span><span>Fontenay-le-Fleury</span></div>
   </header>
 
-  <nav class="editions" id="editions" aria-label="Éditions"></nav>
+  <details class="agence" id="agence">
+    <summary>Coordonnées de l'agence (ajoutées en fin de chaque article)</summary>
+    <form class="agence-form" id="agence-form">
+      <label>Nom de l'agence<input id="ag-nom" autocomplete="off"></label>
+      <label>Téléphone<input id="ag-tel" autocomplete="off"></label>
+      <label class="wide">Adresse<input id="ag-adresse" autocomplete="off"></label>
+      <label class="wide">Phrase de présentation<textarea id="ag-texte" rows="3"></textarea></label>
+      <div class="row"><button class="btn primary" type="submit" id="ag-save">Enregistrer</button><span class="msg" id="ag-msg">Ces informations identiques d'un article à l'autre aident les moteurs et les assistants IA à associer l'agence à son secteur.</span></div>
+    </form>
+  </details>
+
+  <nav class="bar editions" id="editions" aria-label="Éditions"></nav>
   <section class="summary" id="summary" hidden></section>
   <div class="status" id="status">Chargement des articles…</div>
   <section class="list" id="list" aria-live="polite"></section>
 
   <footer>
-    <span>Nouvelle édition générée automatiquement chaque lundi vers 6 h. Les dates viennent des sites des mairies et de la presse locale : vérifiez les lignes signalées « À vérifier » avant publication.</span>
-    <span>Conseil : publiez 2 ou 3 articles par semaine plutôt que tous d'un coup, et ajoutez une photo de l'événement si vous en avez une.</span>
+    <span>Nouvelle édition chaque lundi vers 6 h. Les visuels sont des illustrations générées pour chaque article, pas des photos de l'événement. Vous pouvez les remplacer par vos propres photos.</span>
+    <span>Le dossier .zip reprend l'ordre du back-office : 01_Contenu, 02_Visuels, 03_FAQ, 04_Sources, 05_Maillage-interne, 06_Referencement-SEO.</span>
   </footer>
 </div>
 
 <script>
 (function () {
   const $ = (id) => document.getElementById(id);
-  const state = { articles: [], editions: {}, current: null, canWrite: true, db: null };
+  const state = { articles: [], editions: {}, current: null, canWrite: true, db: null, dl: null, agence: null };
   const MONTHS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+  const AG_DEFAULT = { nom: "Guy Hoquet Villepreux", adresse: "2 bis avenue de Touraine, 78450 Villepreux", telephone: "01 76 52 20 14",
+    texte: "Notre équipe accompagne vos projets d'achat, de vente et d'estimation à Villepreux, Les Clayes-sous-Bois, Plaisir, Chavenay et Fontenay-le-Fleury." };
+  const IMG = {
+    desktop:  { label: "Visuel (desktop)", file: "02_Visuels/01_Visuel-desktop_1440x745.jpg" },
+    mobile:   { label: "Visuel mobile", file: "02_Visuels/03_Visuel-mobile_750x1000.jpg" },
+    vignette: { label: "Vignette", file: "02_Visuels/04_Vignette_390x252.jpg" },
+    faq:      { label: "Image desktop (FAQ)", file: "03_FAQ/04_Image-desktop-FAQ_1440x745.jpg" },
+  };
 
-  function frDate(iso) {
-    if (!iso || typeof iso !== "string") return "";
-    const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
-    if (!m) return iso;
-    return parseInt(m[3], 10) + " " + MONTHS[parseInt(m[2], 10) - 1] + " " + m[1];
-  }
-  function esc(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  const arr = (v) => Array.isArray(v) ? v : [];
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function arr(v) { return Array.isArray(v) ? v : []; }
+  function frDate(iso) { const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? parseInt(m[3], 10) + " " + MONTHS[+m[2] - 1] + " " + m[1] : String(iso || ""); }
+  const ag = () => Object.assign({}, AG_DEFAULT, state.agence || {});
 
-  // ---- Formats de copie ----
-  function asText(a) {
-    const out = [a.titre, "", a.chapo, ""];
-    arr(a.corps).forEach((b) => { if (b && b.h) out.push(b.h.toUpperCase()); else out.push(String(b)); out.push(""); });
-    if (arr(a.infos).length) { out.push("Infos pratiques"); arr(a.infos).forEach((i) => out.push("- " + i.label + " : " + i.valeur)); out.push(""); }
-    if (arr(a.faq).length) { out.push("Questions fréquentes"); arr(a.faq).forEach((f) => { out.push(f.q); out.push(f.r); out.push(""); }); }
-    if (a.conclusion) out.push(a.conclusion);
-    return out.join("\n").trim();
+  // ---- Contenu HTML : nettoyage (balises autorisées seulement) ----
+  const ALLOWED = { P: 1, H2: 1, H3: 1, H4: 1, UL: 1, OL: 1, LI: 1, STRONG: 1, EM: 1, B: 1, I: 1, A: 1, BR: 1 };
+  function cleanNode(src, dst) {
+    src.childNodes.forEach((n) => {
+      if (n.nodeType === 3) { dst.appendChild(document.createTextNode(n.textContent)); return; }
+      if (n.nodeType !== 1) return;
+      if (!ALLOWED[n.tagName]) { cleanNode(n, dst); return; }
+      const e = document.createElement(n.tagName.toLowerCase());
+      if (n.tagName === "A") { const h = n.getAttribute("href") || ""; if (/^https:\/\//.test(h)) { e.href = h; e.target = "_blank"; e.rel = "noopener"; } }
+      cleanNode(n, e); dst.appendChild(e);
+    });
   }
-  function asHtml(a) {
-    const out = ["<h2>" + esc(a.titre) + "</h2>", "<p><strong>" + esc(a.chapo) + "</strong></p>"];
-    arr(a.corps).forEach((b) => { if (b && b.h) out.push("<h3>" + esc(b.h) + "</h3>"); else out.push("<p>" + esc(b) + "</p>"); });
-    if (arr(a.infos).length) {
-      out.push("<h3>Infos pratiques</h3>", "<ul>");
-      arr(a.infos).forEach((i) => out.push("  <li><strong>" + esc(i.label) + " :</strong> " + esc(i.valeur) + "</li>"));
-      out.push("</ul>");
-    }
-    if (arr(a.faq).length) {
-      out.push("<h3>Questions fréquentes</h3>");
-      arr(a.faq).forEach((f) => out.push("<h4>" + esc(f.q) + "</h4>", "<p>" + esc(f.r) + "</p>"));
-    }
-    if (a.conclusion) out.push("<p><em>" + esc(a.conclusion) + "</em></p>");
-    const ld = asSchema(a);
-    if (ld) out.push("", ld);
-    return out.join("\n");
-  }
-  function asSchema(a) {
-    const graph = [];
-    const ev = a.evenement;
-    if (ev && ev.nom && ev.debut) {
-      const e = {
-        "@type": "Event", name: ev.nom, startDate: ev.debut, endDate: ev.fin || ev.debut,
-        eventStatus: "https://schema.org/EventScheduled",
-        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-        location: { "@type": "Place", name: ev.lieu || a.ville, address: { "@type": "PostalAddress", streetAddress: ev.adresse || undefined, addressLocality: a.ville, postalCode: ev.code_postal || undefined, addressRegion: "Yvelines", addressCountry: "FR" } },
-        description: a.chapo
-      };
-      if (ev.organisateur) e.organizer = { "@type": "Organization", name: ev.organisateur };
-      if (ev.gratuit) e.isAccessibleForFree = true;
-      graph.push(e);
-    }
-    if (arr(a.faq).length) {
-      graph.push({ "@type": "FAQPage", mainEntity: arr(a.faq).map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.r } })) });
-    }
-    if (!graph.length) return "";
-    const json = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }, null, 2).replace(/</g, "\\u003c");
-    return '<script type="application/ld+json">\n' + json + "\n</" + "script>";
+  function cleanHtml(html) { const doc = new DOMParser().parseFromString(String(html || ""), "text/html"); const box = document.createElement("div"); cleanNode(doc.body, box); return box; }
+  function agenceHtml() { const a = ag(); return "<h2>Votre agence immobilière à Villepreux</h2>\n<p><strong>" + esc(a.nom) + "</strong>, " + esc(a.adresse) + ". Tél. " + esc(a.telephone) + ". " + esc(a.texte) + "</p>"; }
+  function fullHtml(a) { return cleanHtml(a.contenu_html).innerHTML.replace(/<\/(p|h2|h3|h4|ul|ol|li)>/g, "</$1>\n") + "\n" + agenceHtml(); }
+  function plainFromHtml(html) {
+    const box = cleanHtml(html); const out = [];
+    box.childNodes.forEach((n) => {
+      if (n.nodeType !== 1) return;
+      if (n.tagName === "UL" || n.tagName === "OL") n.querySelectorAll("li").forEach((li) => out.push("- " + li.textContent.trim()));
+      else if (/^H[234]$/.test(n.tagName)) out.push("", n.textContent.trim().toUpperCase());
+      else out.push(n.textContent.trim());
+      out.push("");
+    });
+    return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
   }
 
-  async function copy(btn, text, label) {
+  // ---- Copie ----
+  function flash(btn, ok, label) {
+    const old = label || btn.dataset.label || btn.textContent; btn.dataset.label = old;
+    btn.classList.add("copied"); btn.textContent = ok;
+    setTimeout(() => { btn.classList.remove("copied"); btn.textContent = old; }, 1800);
+  }
+  function fallback(btn, text) {
+    const holder = btn.closest(".f") || btn.closest("article");
+    let ta = holder.querySelector(":scope > textarea.fallback");
+    if (!ta) { ta = document.createElement("textarea"); ta.className = "fallback"; ta.readOnly = true; ta.setAttribute("aria-label", "Texte à copier"); holder.appendChild(ta); }
+    ta.value = text; ta.focus(); ta.select(); flash(btn, "Sélectionné : Ctrl+C");
+  }
+  async function copyText(btn, text) { try { await navigator.clipboard.writeText(text); flash(btn, "Copié ✓"); } catch (e) { fallback(btn, text); } }
+  async function copyRich(btn, html, plain) {
     try {
-      await navigator.clipboard.writeText(text);
-      btn.classList.add("copied"); btn.textContent = "Copié ✓";
-      setTimeout(() => { btn.classList.remove("copied"); btn.textContent = label; }, 1800);
+      if (!window.ClipboardItem || !navigator.clipboard.write) throw new Error("no rich");
+      await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([plain], { type: "text/plain" }) })]);
+      flash(btn, "Copié avec la mise en forme ✓");
     } catch (e) {
-      const card = btn.closest("article");
-      let ta = card.querySelector("textarea.fallback");
-      if (!ta) { ta = document.createElement("textarea"); ta.className = "fallback"; ta.readOnly = true; ta.setAttribute("aria-label", "Texte à copier"); card.querySelector(".actions").after(ta); }
-      ta.value = text; ta.focus(); ta.select();
-      btn.textContent = "Sélectionné : Ctrl+C";
-      setTimeout(() => { btn.textContent = label; }, 2500);
+      try { await navigator.clipboard.writeText(plain); flash(btn, "Copié (texte seul)"); } catch (e2) { fallback(btn, plain); }
     }
+  }
+  function copyBtn(label, getText, cls) { const b = el("button", "btn small" + (cls ? " " + cls : ""), label); b.type = "button"; b.addEventListener("click", () => copyText(b, getText())); return b; }
+
+  // ---- Fichiers ----
+  function folderName(a) { return a.edition + "_" + String(a.ordre || 0).padStart(2, "0") + "_" + (a.slug || a._id); }
+  function lireMoi(a) {
+    const l = ["ARTICLE : " + a.titre, "Édition du " + frDate(a.edition), "",
+      "Ordre de saisie dans le back-office :", "01_Contenu > titre et contenu", "02_Visuels > visuel desktop, description de l'image, visuel mobile, vignette",
+      "03_FAQ > surtitre, titre, questions/réponses, image desktop FAQ et son texte alternatif (image mobile FAQ : laisser vide)",
+      "04_Sources > une source par ligne : libellé puis redirection", "05_Maillage-interne > titre du bloc et articles à proposer (si déjà publiés)",
+      "06_Referencement-SEO > titre et description pour Google, mots clés (un par un + Entrée), case moteurs de recherche", ""];
+    if (a.a_verifier) l.push("À VÉRIFIER AVANT PUBLICATION :", a.a_verifier, "");
+    return l.join("\n");
+  }
+  async function blobOf(url) { const r = await fetch(url); if (!r.ok) throw new Error("image " + r.status); return r.blob(); }
+  async function addArticle(zip, a) {
+    const d = zip.folder(folderName(a));
+    d.file("00_A-LIRE.txt", lireMoi(a));
+    d.file("01_Contenu/01_Titre.txt", a.titre || "");
+    d.file("01_Contenu/02_Contenu.html", fullHtml(a));
+    d.file("01_Contenu/03_Contenu-texte-brut.txt", plainFromHtml(fullHtml(a)));
+    d.file("02_Visuels/02_Description-de-l-image.txt", a.alt_visuel || "");
+    const f = a.faq || {};
+    d.file("03_FAQ/01_Surtitre.txt", f.surtitre || "");
+    d.file("03_FAQ/02_Titre.txt", f.titre || "");
+    d.file("03_FAQ/03_Questions-reponses.txt", arr(f.items).map((x, i) => "QUESTION " + (i + 1) + "\n" + x.q + "\n\nRÉPONSE " + (i + 1) + "\n" + x.r).join("\n\n----------\n\n"));
+    d.file("03_FAQ/05_Texte-alternatif-image-FAQ.txt", a.alt_faq || "");
+    d.file("04_Sources/Sources.txt", arr(a.sources).map((s, i) => "SOURCE " + (i + 1) + "\nLibellé : " + s.libelle + "\nRedirection : " + s.url).join("\n\n"));
+    const m = a.maillage || {};
+    d.file("05_Maillage-interne/01_Titre-du-bloc.txt", m.titre_bloc || "");
+    d.file("05_Maillage-interne/02_Articles-a-proposer.txt", arr(m.articles).map((x, i) => (i + 1) + ". " + x.titre).join("\n") + "\n\n(À choisir avec « + Ajouter un article » parmi les articles déjà publiés sur votre site.)");
+    const s = a.seo || {};
+    d.file("06_Referencement-SEO/01_Titre-pour-Google.txt", s.meta_title || "");
+    d.file("06_Referencement-SEO/02_Description-pour-Google.txt", s.meta_description || "");
+    d.file("06_Referencement-SEO/03_Mots-cles.txt", arr(s.mots_cles).join("\n"));
+    d.file("06_Referencement-SEO/04_Moteurs-de-recherche.txt", "Case « Faire apparaître cet article dans les moteurs de recherche » : laisser COCHÉE (texte original, publié uniquement sur votre site).");
+    for (const k of Object.keys(IMG)) { const v = (a.visuels || {})[k]; if (v && v.url) d.file(IMG[k].file, await blobOf(v.url)); }
+  }
+  async function saveZip(btn, list, filename) {
+    if (!window.JSZip) { btn.textContent = "Zip indisponible"; return; }
+    if (!state.dl) { btn.textContent = "Téléchargement indisponible ici"; return; }
+    const label = btn.textContent; btn.disabled = true; btn.textContent = "Préparation…";
+    try {
+      const zip = new JSZip(); for (const a of list) await addArticle(zip, a);
+      const blob = await zip.generateAsync({ type: "blob" });
+      await state.dl.save({ filename, data: blob }); btn.textContent = "Téléchargé ✓";
+    } catch (e) { btn.textContent = e && e.code === "declined" ? label : "Échec, réessayez"; }
+    setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 2200);
+  }
+  async function saveImg(btn, a, k) {
+    if (!state.dl) { btn.textContent = "Indisponible ici"; return; }
+    const label = btn.textContent;
+    try { const b = await blobOf(a.visuels[k].url); await state.dl.save({ filename: (a.slug || a._id) + "__" + IMG[k].file.split("/").pop(), data: b }); flash(btn, "Téléchargé ✓", label); }
+    catch (e) { if (!(e && e.code === "declined")) btn.textContent = "Échec"; setTimeout(() => { btn.textContent = label; }, 2000); }
   }
 
   // ---- Rendu ----
-  function renderEditions() {
-    const nav = $("editions"); nav.replaceChildren();
-    const keys = Object.keys(groupByEdition()).sort().reverse();
-    keys.forEach((k, i) => {
-      const b = el("button", null, (i === 0 ? "Cette semaine · " : "") + frDate(k));
-      b.type = "button"; b.setAttribute("aria-pressed", String(k === state.current));
-      b.addEventListener("click", () => { state.current = k; try { localStorage.setItem("gazette-edition", k); } catch (e) {} render(); });
-      nav.appendChild(b);
-    });
+  function fieldRow(label, value, opts) {
+    opts = opts || {};
+    const f = el("div", "f"); const h = el("div", "f-head");
+    h.append(el("span", "f-label", label));
+    if (opts.ideal) { const n = String(value || "").length; const c = el("span", "f-count" + (n < opts.ideal[0] || n > opts.ideal[1] ? " bad" : ""), n + " car. (idéal " + opts.ideal[0] + "–" + opts.ideal[1] + ")"); h.append(c); }
+    h.append(copyBtn("Copier", () => String(value || "")));
+    f.append(h, el("div", "f-val", value || "—"));
+    if (opts.note) f.append(el("div", "note", opts.note));
+    return f;
   }
-  function groupByEdition() {
-    const g = {};
-    state.articles.forEach((a) => { const k = a.edition || "?"; (g[k] = g[k] || []).push(a); });
-    return g;
+  function section(num, name, hint, open) {
+    const d = el("details", "sec"); if (open) d.open = true;
+    const s = el("summary"); s.append(el("span", "num", num), el("span", "name", name)); if (hint) s.append(el("span", "hint", hint));
+    const body = el("div", "fields"); d.append(s, body); return [d, body];
   }
-  function render() {
-    const groups = groupByEdition();
-    const keys = Object.keys(groups).sort().reverse();
-    if (!keys.length) {
-      $("status").hidden = false;
-      $("status").textContent = "Aucun article pour l'instant. La première édition apparaîtra ici dès sa rédaction (chaque lundi matin).";
-      $("list").replaceChildren(); $("summary").hidden = true; $("editions").replaceChildren();
-      return;
-    }
-    if (!state.current || !groups[state.current]) {
-      let saved = null; try { saved = localStorage.getItem("gazette-edition"); } catch (e) {}
-      state.current = saved && groups[saved] && saved === keys[0] ? saved : keys[0];
-    }
-    $("status").hidden = true;
-    renderEditions();
-    const items = groups[state.current].slice().sort((a, b) => (a.priorite || 9) - (b.priorite || 9) || String(a.titre).localeCompare(String(b.titre)));
-    const done = items.filter((a) => a.publie).length;
-    const ed = state.editions[state.current];
-    const sum = $("summary"); sum.hidden = false; sum.replaceChildren();
-    const s1 = el("span"); s1.append(el("b", null, String(items.length)), " articles");
-    const s2 = el("span"); s2.append(el("b", null, String(done)), " publiés");
-    const s3 = el("span"); s3.append(el("b", null, String(items.length - done)), " à publier");
-    sum.append(s1, s2, s3);
-    if (ed && ed.note) sum.append(el("span", "note", ed.note));
-
-    const list = $("list"); list.replaceChildren();
-    items.forEach((a) => list.appendChild(card(a)));
+  function imgBlock(a, k, alt) {
+    const v = (a.visuels || {})[k]; const box = el("div", "img");
+    const fig = el("figure"); if (v && v.url) { const im = document.createElement("img"); im.src = v.url; im.alt = alt || ""; im.loading = "lazy"; fig.append(im); } else fig.append(el("span", "note", "Visuel en préparation"));
+    const cap = el("div", "cap"); cap.append(el("b", null, IMG[k].label), el("span", null, IMG[k].file.split("/").pop()));
+    box.append(fig, cap);
+    if (v && v.url) { const b = el("button", "btn small", "Télécharger"); b.type = "button"; b.addEventListener("click", () => saveImg(b, a, k)); box.append(b); }
+    return box;
   }
 
   function card(a) {
     const c = el("article", "card" + (a.publie ? " done" : ""));
     const head = el("div", "card-head");
-    const meta = el("div", "meta");
-    meta.append(el("span", "tag", a.ville || "Secteur"));
-    if (a.categorie) meta.append(el("span", "tag cat", a.categorie));
-    if (a.evenement && a.evenement.debut) {
-      const d1 = frDate(a.evenement.debut), d2 = a.evenement.fin && a.evenement.fin.slice(0, 10) !== a.evenement.debut.slice(0, 10) ? frDate(a.evenement.fin) : "";
-      meta.append(el("span", "tag when", d2 ? d1 + " → " + d2 : d1));
-    }
-    if (a.priorite === 1) meta.append(el("span", "prio", "★ à publier en premier"));
-    head.append(meta, el("h2", "title", a.titre), el("p", "chapo", a.chapo));
-    c.append(head);
+    const meta = el("div", "meta"); meta.append(el("span", "tag", a.ville || "Secteur")); if (a.categorie) meta.append(el("span", "tag cat", a.categorie)); if (a.priorite === 1) meta.append(el("span", "prio", "★ à publier en premier"));
+    head.append(meta, el("h2", "title", a.titre));
+    if (a.a_verifier) { const ck = el("div", "check"); ck.append(el("b", null, "À vérifier avant publication : "), a.a_verifier); head.append(ck); }
+    const ha = el("div", "head-actions");
+    const z = el("button", "btn primary", "Télécharger le dossier (.zip)"); z.type = "button"; z.addEventListener("click", () => saveZip(z, [a], folderName(a) + ".zip")); ha.append(z);
+    const lab = el("label", "toggle"); const cb = document.createElement("input"); cb.type = "checkbox"; cb.id = "pub-" + a._id; cb.checked = !!a.publie; cb.disabled = !state.db || !state.canWrite;
+    cb.addEventListener("change", async () => { cb.disabled = true; try { await state.db.doc("articles/" + a._id).update({ publie: cb.checked, publie_le: cb.checked ? new Date().toISOString().slice(0, 10) : null }); } catch (e) { cb.checked = !cb.checked; if (e && e.code === "invalid_argument") state.canWrite = false; } cb.disabled = !state.canWrite; });
+    lab.append(cb, el("span", null, "Publié sur mon site")); ha.append(lab); head.append(ha); c.append(head);
 
-    const det = el("details", "body");
-    det.append(el("summary", null, "Lire l'article complet"));
-    const prose = el("div", "prose");
-    arr(a.corps).forEach((b) => prose.append(b && b.h ? el("h3", null, b.h) : el("p", null, String(b))));
-    if (arr(a.infos).length) {
-      prose.append(el("h3", null, "Infos pratiques"));
-      const dl = el("dl"); arr(a.infos).forEach((i) => dl.append(el("dt", null, i.label), el("dd", null, i.valeur))); prose.append(dl);
-    }
-    if (arr(a.faq).length) {
-      prose.append(el("h3", null, "Questions fréquentes"));
-      arr(a.faq).forEach((f) => { prose.append(el("p", "q", f.q), el("p", null, f.r)); });
-    }
-    if (a.conclusion) prose.append(el("p", null, a.conclusion));
-    if (a.a_verifier) { const ck = el("div", "check"); ck.append(el("b", null, "À vérifier avant publication : "), a.a_verifier); prose.append(ck); }
-    const seo = el("div", "seo");
-    if (a.meta_description) { seo.append(el("span", null, "Méta-description (" + a.meta_description.length + " car.) :")); seo.append(el("code", null, a.meta_description)); }
-    if (arr(a.mots_cles).length) { seo.append(el("span", null, "Mots-clés :")); seo.append(el("code", null, arr(a.mots_cles).join(", "))); }
-    if (seo.childNodes.length) prose.append(seo);
-    if (arr(a.sources).length) {
-      const s = el("div", "sources"); s.append(el("span", null, "Sources :"));
-      arr(a.sources).forEach((u) => { if (typeof u === "string" && u.startsWith("https://")) { const l = el("a", null, u.replace(/^https:\/\/(www\.)?/, "").slice(0, 60)); l.href = u; l.target = "_blank"; l.rel = "noopener"; s.append(l); } });
-      prose.append(s);
-    }
-    det.append(prose); c.append(det);
+    // 1 Contenu
+    let [d, b] = section("01", "Contenu", "titre et corps de l'article", true);
+    b.append(fieldRow("Titre", a.titre));
+    const fc = el("div", "f"); const fh = el("div", "f-head"); fh.append(el("span", "f-label", "Contenu"));
+    const br = el("button", "btn small primary", "Copier (mis en forme)"); br.type = "button"; br.addEventListener("click", () => { const h = fullHtml(a); copyRich(br, h, plainFromHtml(h)); });
+    fh.append(br, copyBtn("Copier le code HTML", () => fullHtml(a)));
+    const rich = el("div", "rich"); rich.append(cleanHtml(a.contenu_html)); const agb = cleanHtml(agenceHtml()); rich.append(...agb.childNodes);
+    fc.append(fh, rich, el("div", "note", "Collez dans l'éditeur du champ Contenu : les intertitres, listes et liens sont conservés. Si votre éditeur a un mode Source / HTML, utilisez plutôt « Copier le code HTML »."));
+    b.append(fc); c.append(d);
 
-    const act = el("div", "actions");
-    const mk = (label, cls, fn) => { const b = el("button", "btn" + (cls ? " " + cls : ""), label); b.type = "button"; b.addEventListener("click", () => copy(b, fn(), label)); act.append(b); };
-    mk("Copier le texte", "primary", () => asText(a));
-    mk("Copier en HTML", "", () => asHtml(a));
-    mk("Copier le titre", "", () => a.titre || "");
-    if (a.meta_description) mk("Copier la méta", "", () => a.meta_description);
+    // 2 Visuels
+    [d, b] = section("02", "Visuels", "visuel desktop, description, mobile, vignette");
+    const imgs = el("div", "imgs"); imgs.append(imgBlock(a, "desktop", a.alt_visuel), imgBlock(a, "mobile", a.alt_visuel), imgBlock(a, "vignette", a.alt_visuel));
+    b.append(imgs, fieldRow("Description de l'image", a.alt_visuel, { note: "Texte alternatif du visuel. Laisser « Image floutée » décochée." }));
+    c.append(d);
 
-    const lab = el("label", "toggle");
-    const cb = document.createElement("input"); cb.type = "checkbox"; cb.id = "pub-" + a._id; cb.checked = !!a.publie; cb.disabled = !state.db || !state.canWrite;
-    cb.addEventListener("change", async () => {
-      cb.disabled = true;
-      try { await state.db.doc("articles/" + a._id).update({ publie: cb.checked, publie_le: cb.checked ? new Date().toISOString().slice(0, 10) : null }); }
-      catch (e) { cb.checked = !cb.checked; if (e && e.code === "invalid_argument") state.canWrite = false; }
-      cb.disabled = !state.canWrite;
-    });
-    lab.append(cb, el("span", null, "Publié sur mon site"));
-    act.append(lab);
-    c.append(act);
+    // 3 FAQ
+    const f = a.faq || {};
+    [d, b] = section("03", "FAQ", arr(f.items).length + " questions");
+    b.append(fieldRow("Surtitre", f.surtitre), fieldRow("Titre", f.titre));
+    arr(f.items).forEach((x, i) => { const qa = el("div", "qa"); qa.append(fieldRow("Question " + (i + 1), x.q), fieldRow("Réponse " + (i + 1), x.r)); b.append(qa); });
+    const fi = el("div", "imgs"); fi.append(imgBlock(a, "faq", a.alt_faq)); b.append(fi);
+    b.append(fieldRow("Texte alternatif (image FAQ)", a.alt_faq, { note: "Image mobile (FAQ) : laisser vide, l'image desktop est réutilisée." }));
+    c.append(d);
+
+    // 4 Sources
+    [d, b] = section("04", "Sources", arr(a.sources).length + " sources");
+    arr(a.sources).forEach((s, i) => { const qa = el("div", "qa"); qa.append(fieldRow("Libellé " + (i + 1), s.libelle), fieldRow("Redirection " + (i + 1), s.url)); b.append(qa); });
+    c.append(d);
+
+    // 5 Maillage
+    const m = a.maillage || {};
+    [d, b] = section("05", "Maillage interne", "jusqu'à 3 articles");
+    b.append(fieldRow("Titre du bloc", m.titre_bloc));
+    const ml = el("div", "f"); ml.append(el("span", "f-label", "Articles à proposer"));
+    arr(m.articles).forEach((x, i) => { const row = el("div", "f-head"); const pub = state.articles.find((y) => y.slug === x.slug && y.edition === a.edition); row.append(el("span", null, (i + 1) + ". " + x.titre + (pub && pub.publie ? "" : " (à publier d'abord)")), copyBtn("Copier", () => x.titre)); ml.append(row); });
+    ml.append(el("div", "note", "Ajoutez-les avec « + Ajouter un article » une fois publiés sur votre site.")); b.append(ml);
+    c.append(d);
+
+    // 6 SEO
+    const s = a.seo || {};
+    [d, b] = section("06", "Référencement (SEO)", "titre, description, mots clés");
+    b.append(fieldRow("Titre pour Google (meta title)", s.meta_title, { ideal: [50, 60] }), fieldRow("Description pour Google (meta description)", s.meta_description, { ideal: [150, 160] }));
+    const kw = el("div", "f"); const kh = el("div", "f-head"); kh.append(el("span", "f-label", "Mots clés"), copyBtn("Copier tous", () => arr(s.mots_cles).join("\n")));
+    const chips = el("div", "chips"); arr(s.mots_cles).forEach((k) => { const ch = el("button", "chip", k); ch.type = "button"; ch.addEventListener("click", async () => { try { await navigator.clipboard.writeText(k); ch.classList.add("copied"); setTimeout(() => ch.classList.remove("copied"), 1200); } catch (e) { fallback(ch, k); } }); chips.append(ch); });
+    kw.append(kh, chips, el("div", "note", "Cliquez sur un mot pour le copier, collez-le dans le champ puis appuyez sur Entrée."));
+    b.append(kw, fieldRow("Faire apparaître dans les moteurs de recherche", "Laisser cochée", { note: "Le texte est original et publié uniquement sur votre site." }));
+    c.append(d);
     return c;
   }
 
-  // ---- Données ----
+  function editionsList() { const g = {}; state.articles.forEach((a) => { if (a.format === "bo1") (g[a.edition] = g[a.edition] || []).push(a); }); return g; }
+  function render() {
+    const g = editionsList(); const keys = Object.keys(g).sort().reverse();
+    if (!keys.length) { $("status").hidden = false; $("status").textContent = "Aucun article pour l'instant. La prochaine édition arrive lundi matin."; $("list").replaceChildren(); $("summary").hidden = true; $("editions").replaceChildren(); return; }
+    if (!state.current || !g[state.current]) state.current = keys[0];
+    $("status").hidden = true;
+    const nav = $("editions"); nav.replaceChildren();
+    keys.forEach((k, i) => { const b = el("button", null, (i === 0 ? "Dernière édition · " : "") + frDate(k)); b.type = "button"; b.setAttribute("aria-pressed", String(k === state.current)); b.addEventListener("click", () => { state.current = k; render(); }); nav.append(b); });
+    const items = g[state.current].slice().sort((a, b) => (a.ordre || 99) - (b.ordre || 99));
+    const done = items.filter((a) => a.publie).length;
+    const sum = $("summary"); sum.hidden = false; sum.replaceChildren();
+    const s1 = el("span"); s1.append(el("b", null, String(items.length)), " articles");
+    const s2 = el("span"); s2.append(el("b", null, String(done)), " publiés");
+    const sp = el("span", "grow");
+    const all = el("button", "btn", "Télécharger toute l'édition (.zip)"); all.type = "button"; all.addEventListener("click", () => saveZip(all, items, "gazette_" + state.current + ".zip"));
+    sum.append(s1, s2, sp, all);
+    const ed = state.editions[state.current]; if (ed && ed.note) sum.append(el("span", "note", ed.note));
+    const openIds = new Set([...document.querySelectorAll("details.sec[open]")].map((x) => x.dataset.key));
+    const list = $("list"); list.replaceChildren();
+    items.forEach((a) => { const c = card(a); c.querySelectorAll("details.sec").forEach((x, i) => { x.dataset.key = a._id + ":" + i; if (openIds.has(x.dataset.key)) x.open = true; }); list.append(c); });
+  }
+
+  function fillAgence() { const a = ag(); $("ag-nom").value = a.nom; $("ag-tel").value = a.telephone; $("ag-adresse").value = a.adresse; $("ag-texte").value = a.texte; }
+  $("agence-form").addEventListener("submit", async (e) => {
+    e.preventDefault(); if (!state.db) return;
+    const v = { nom: $("ag-nom").value.trim(), telephone: $("ag-tel").value.trim(), adresse: $("ag-adresse").value.trim(), texte: $("ag-texte").value.trim() };
+    $("ag-save").disabled = true;
+    try { await state.db.doc("config/agence").set(v); $("ag-msg").textContent = "Enregistré. Les prochains copiés et dossiers utiliseront ces coordonnées."; }
+    catch (err) { $("ag-msg").textContent = "Enregistrement impossible pour le moment."; }
+    $("ag-save").disabled = false;
+  });
+
   async function start() {
+    fillAgence();
     if (!window.claude || !window.claude.use) { $("status").textContent = "Ouvrez cette page depuis claude.ai pour voir les articles."; return; }
     const db = await window.claude.use("db");
     if (!db) { $("status").textContent = "Connectez-vous à claude.ai pour afficher les articles."; return; }
     state.db = db;
-    try { const user = await window.claude.use("user"); const w = user ? await user.can("data.write") : null; if (w === false) state.canWrite = false; } catch (e) {}
+    window.claude.use("downloads").then((d) => { state.dl = d; }).catch(() => {});
+    try { const user = await window.claude.use("user"); const w = user ? await user.can("data.write") : null; if (w === false) { state.canWrite = false; $("ag-save").disabled = true; } } catch (e) {}
     let loaded = false;
-    const timer = setTimeout(() => { if (!loaded) $("status").textContent = "Les articles ne répondent pas encore. Vérifiez votre connexion, la page se mettra à jour toute seule."; }, 10000);
-    db.collection("editions").onSnapshot((snap) => {
-      const m = {}; snap.docs.forEach((d) => { m[d.id] = d.data(); }); state.editions = m; if (loaded) render();
-    }, () => {});
+    const timer = setTimeout(() => { if (!loaded) $("status").textContent = "Les articles ne répondent pas encore. La page se mettra à jour toute seule."; }, 10000);
+    db.doc("config/agence").onSnapshot((snap) => { state.agence = snap.exists ? snap.data() : null; if (document.activeElement && document.activeElement.closest && document.activeElement.closest("#agence-form")) return; fillAgence(); }, () => {});
+    db.collection("editions").onSnapshot((snap) => { const m = {}; snap.docs.forEach((d) => { m[d.id] = d.data(); }); state.editions = m; if (loaded) render(); }, () => {});
     db.collection("articles").onSnapshot((snap) => {
       state.articles = snap.docs.map((d) => Object.assign({ _id: d.id }, d.data()));
       if (!snap.metadata.fromCache) { loaded = true; clearTimeout(timer); }
