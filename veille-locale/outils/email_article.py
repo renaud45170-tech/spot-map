@@ -1,5 +1,6 @@
 """Construit l'e-mail d'un article de la gazette, au format du back-office.
-Usage : python3 email_article.py <edition.json> <slug> <dossier_visuels> <sortie_dir> [numero] [total]
+Usage : python3 email_article.py <edition.json> <slug> <dossier_visuels> <sortie_dir> [numero] [total] [agence.json]
+<edition.json> : liste JSON des articles (schéma bo1). [agence.json] : document « config/agence » (nom, adresse, telephone, texte).
 Produit sortie_dir/email.html, email.txt, sujet.txt, pieces.json (chemin + nom de chaque pièce jointe)."""
 import json, sys, os, html, re, hashlib
 
@@ -98,4 +99,8 @@ def build(ed_path, slug, vis_dir, out_dir, num=1, total=1, agence=AGENCE):
 
 if __name__ == "__main__":
     a = sys.argv
-    print(build(a[1], a[2], a[3], a[4], int(a[5]) if len(a) > 5 else 1, int(a[6]) if len(a) > 6 else 1))
+    ag = dict(AGENCE)
+    if len(a) > 7:
+        cfg = json.load(open(a[7]))
+        ag.update({k: v for k, v in cfg.items() if k in AGENCE and isinstance(v, str) and v.strip()})
+    print(build(a[1], a[2], a[3], a[4], int(a[5]) if len(a) > 5 else 1, int(a[6]) if len(a) > 6 else 1, ag))

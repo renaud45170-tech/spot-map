@@ -3,12 +3,14 @@ Tu prépares l'édition hebdomadaire de « La gazette du lundi » pour l'agence 
 Artifact : https://claude.ai/artifact/UQE1J3NtExx4GfzXqWh9Tz
 
 ## 0. Outils
-Charge avec ToolSearch : « select:ArtifactData,WebSearch ». L'outil Artifact est déjà disponible.
+Charge avec ToolSearch : « select:ArtifactData,WebSearch,mcp__Gmail__send_message ». L'outil Artifact est déjà disponible.
 
 ## 1. Préparation
 - Édition = date du jour (lundi), format AAAA-MM-JJ.
 - Lis l'artifact (Artifact action « read », url ci-dessus) : c'est obligatoire avant d'y envoyer des visuels.
 - Récupère le générateur de visuels : Artifact action « read », url ci-dessus, path « outils/visuels.mjs ». Copie le fichier obtenu dans un dossier de travail à toi.
+- Récupère de la même façon le script d'e-mail : path « outils/email_article.py », copié dans ce même dossier.
+- Lis les coordonnées de l'agence : ArtifactData « get », collection « config », doc_id « agence ». Enregistre son contenu dans agence.json (dossier de travail).
 - Lis le modèle : ArtifactData « get », collection « articles », doc_id « 2026-12-02-villepreux-telethon-2026 ». Reproduis sa structure, son ton et sa qualité.
 - Lis la collection « articles » (« list », limit 200, avec `cursor` si besoin) pour éviter de traiter deux fois le même sujet. Note les articles où `publie` vaut true : ce sont les seuls déjà en ligne, à privilégier pour le maillage interne.
 
@@ -64,5 +66,20 @@ Pour chaque article, crée le document collection « articles », doc_id « <edi
 `ordre` = ordre conseillé de publication (1 = le plus important). Ajoute le document collection « editions », doc_id = édition : {"edition": "...", "format": "bo1", "nb_articles": N, "note": "<une phrase de résumé, et les communes sans actualité confirmée>"}.
 Ce sont des créations : pas de if_version. Ne modifie jamais les documents des semaines précédentes ni « config/agence ».
 
-## 7. Fin
-Résume : nombre d'articles, titres, points à vérifier, et le lien de l'artifact.
+## 7. Envoi à la collaboratrice (Gmail), une fois l'enregistrement réussi
+Uniquement si l'étape 6 a réussi et qu'il y a au moins un article.
+- Écris edition.json (dossier de travail) : la liste JSON des documents articles de cette édition, exactement tels qu'enregistrés, triés par `ordre`.
+- Pour chaque article, numéro n de 1 à N dans l'ordre :
+  `python3 email_article.py edition.json <slug> <dossier des visuels générés> mail-<n> <n> <N> agence.json`
+  Le script écrit mail-<n>/sujet.txt, email.html, email.txt et pieces.json.
+- Pour chaque article, un e-mail séparé avec mcp__Gmail__send_message :
+  - to : ["ophelie.decaudun@guyhoquet.com"] (personne d'autre, pas de copie) ;
+  - subject : contenu de sujet.txt ;
+  - htmlBody : contenu intégral de email.html, sans le modifier ;
+  - body : contenu de email.txt ;
+  - attachments : la liste de pieces.json telle quelle (références de fichier « sha256:… », nom et type déjà prêts).
+- Envoie les e-mails dans l'ordre 1 à N. Si un envoi échoue, réessaie une fois, puis passe au suivant et signale-le à la fin.
+- Ne renvoie jamais les articles des semaines précédentes.
+
+## 8. Fin
+Résume : nombre d'articles, titres, points à vérifier, e-mails envoyés (et échecs éventuels), et le lien de l'artifact.
