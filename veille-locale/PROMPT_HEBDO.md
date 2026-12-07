@@ -67,7 +67,9 @@ Pour chaque article, crée le document collection « articles », doc_id « <edi
 Ce sont des créations : pas de if_version. Ne modifie jamais les documents des semaines précédentes ni « config/agence ».
 
 ## 7. Envoi à la collaboratrice (Gmail), une fois l'enregistrement réussi
-Uniquement si l'étape 6 a réussi et qu'il y a au moins un article.
+Uniquement si l'étape 6 a réussi, qu'il y a au moins un article, et que l'outil mcp__Gmail__send_message est disponible dans cette session.
+Si l'outil n'est pas disponible, c'est normal : n'envoie rien, n'en fais pas un problème dans le résumé. Une autre tâche planifiée (« Gazette du lundi – envoi des e-mails à Ophélie », à 7 h 07) envoie automatiquement les e-mails à partir de ce que tu as enregistré. Dis simplement « Envoi des e-mails : pris en charge par la tâche de 7 h 07 ».
+Si l'outil est disponible :
 - Écris edition.json (dossier de travail) : la liste JSON des documents articles de cette édition, exactement tels qu'enregistrés, triés par `ordre`.
 - Pour chaque article, numéro n de 1 à N dans l'ordre :
   `python3 email_article.py edition.json <slug> <dossier des visuels générés> mail-<n> <n> <N> agence.json`
@@ -82,4 +84,4 @@ Uniquement si l'étape 6 a réussi et qu'il y a au moins un article.
 - Ne renvoie jamais les articles des semaines précédentes.
 
 ## 8. Fin
-Résume : nombre d'articles, titres, points à vérifier, e-mails envoyés (et échecs éventuels), et le lien de l'artifact.
+Résume : nombre d'articles, titres, points à vérifier, envoi des e-mails, et le lien de l'artifact.
