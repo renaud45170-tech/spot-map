@@ -10,6 +10,8 @@ Charge avec ToolSearch : « select:ArtifactData,WebSearch,mcp__Gmail__send_messa
 - Lis l'artifact (Artifact action « read », url ci-dessus) : c'est obligatoire avant d'y envoyer des visuels.
 - Récupère le générateur de visuels : Artifact action « read », url ci-dessus, path « outils/visuels.mjs ». Copie le fichier obtenu dans un dossier de travail à toi.
 - Récupère de la même façon le script d'e-mail : path « outils/email_article.py », copié dans ce même dossier.
+- Récupère le design system de l'agence : path « outils/design-system.md ». Lis-le en entier et applique-le à tout ce que tu produis (ton, vocabulaire, sujets, ce qu'il faut éviter, couleurs et polices des visuels). En cas de doute, il prime sur tes habitudes ; les règles d'exactitude ci-dessous priment sur tout.
+- Logo : liste les fichiers de l'artifact (Artifact action « list », scope « files », url ci-dessus). Si « outils/logo-blanc.png » ou « outils/logo-blanc.svg » existe, récupère-le (action « read », path) et copie-le dans le même dossier que visuels.mjs, sous le même nom : le générateur l'utilise automatiquement. Sinon, rien à faire (la signature est écrite en texte).
 - Lis les coordonnées de l'agence : ArtifactData « get », collection « config », doc_id « agence ». Enregistre son contenu dans agence.json (dossier de travail).
 - Lis le modèle : ArtifactData « get », collection « articles », doc_id « 2026-12-02-villepreux-telethon-2026 ». Reprends son ton et sa rigueur, mais la structure et la longueur décrites à l'étape 4 priment : les articles sont désormais plus longs et comportent une partie immobilière.
 - Lis la collection « articles » (« list », limit 200, avec `cursor` si besoin) pour éviter de traiter deux fois le même sujet. Note les articles où `publie` vaut true : ce sont les seuls déjà en ligne, à privilégier pour le maillage interne.
@@ -33,6 +35,8 @@ Pour chaque sujet retenu, cherche aussi les détails qui permettront un article 
 - Exactitude absolue : aucune date, heure, adresse, prix ou nom inventé. Toute info absente ou contradictoire reste hors de l'article et va dans `a_verifier`.
 - Nomme toujours précisément la commune, le lieu, la date complète avec le jour, l'organisateur.
 - Longueur : 700 à 1 000 mots par article. Développe vraiment chaque partie : contexte, programme détaillé, conseils pratiques, ce que l'événement dit de la vie locale. Phrases courtes. Pas d'emoji. Pas de remplissage.
+- Ton (design system) : proche et direct, vouvoiement, phrases courtes, exemples du quartier. Un conseil plutôt qu'une simple information (ex. « Notre conseil : arrivez dix minutes en avance, les places sont limitées »). Les mots des clients (maison, appartement, quartier, budget, travaux), aucun mot de métier non expliqué (mandat exclusif, compromis, sous seing privé…). Pas de majuscules pour crier, pas de points d'exclamation en série. Le nom de la commune dans le titre, le chapô et chaque partie.
+- L'agence n'apparaît pas dans le corps de l'article : on y parle de l'événement et du lecteur. Elle n'apparaît que dans les deux dernières parties (« le regard de l'agence » et « Acheter, louer ou faire gérer son bien »), toujours au service du projet du lecteur.
 - Structure du contenu (HTML, uniquement p, h2, h3, ul, li, strong, em, a href="https://...") :
   1. `<p><strong>` chapô de 2 ou 3 phrases qui répond à quoi, où, quand, qui `</strong></p>`
   2. `<h2>L'essentiel en bref</h2>` + liste à puces « <strong>Quand :</strong> … », Où, Tarif, Organisateur, Public…
@@ -42,20 +46,21 @@ Pour chaque sujet retenu, cherche aussi les détails qui permettront un article 
      - transaction : estimation, mise en vente, recherche d'un bien pour les acheteurs ;
      - location : mise en location, recherche et sélection de locataires ;
      - gestion locative : suivi du bien, des loyers et de la relation avec les locataires pour les propriétaires bailleurs.
-     Relie ce passage au sujet de l'article quand c'est naturel (ex. performance énergétique → atout à la vente et obligations en location ; événement familial → familles qui cherchent à s'installer ; équipement neuf → attractivité du quartier). Aucun prix, statistique, délai ou promesse chiffrée ; pas de superlatif (« la meilleure agence ») ; ton informatif, pas publicitaire. Varie la formulation d'un article à l'autre. N'y mets pas l'adresse ni le téléphone.
+     Relie ce passage au sujet de l'article quand c'est naturel (ex. performance énergétique → atout à la vente et obligations en location ; événement familial → familles qui cherchent à s'installer ; équipement neuf → attractivité du quartier). Aucun prix, statistique, délai ou promesse chiffrée ; pas de superlatif (« la meilleure agence ») ; ton informatif, pas publicitaire. Écris-le comme un conseil centré sur le projet du lecteur (« Vous pensez vendre votre maison… », « Vous louez un appartement… »), pas comme une présentation de l'agence. Termine par UNE seule demande claire (ex. « Pour en parler, écrivez-nous ou passez nous voir à l'agence. »). Varie la formulation d'un article à l'autre. N'y mets pas l'adresse ni le téléphone.
   6. `<p><em>Article rédigé par l'agence Guy Hoquet Villepreux, mis à jour le <date>. Sources : <noms des sources>.</em></p>`
   Ne mets PAS de bloc de coordonnées de l'agence : la page et le script d'e-mail l'ajoutent automatiquement.
 - Titre : commune + événement + date (ex. « Brocante de Villepreux 2027 : 150 exposants le dimanche 14 juin »).
 - FAQ : surtitre court (nom de l'événement), titre « Vos questions sur … », 4 ou 5 questions/réponses autonomes qui reprennent le nom de la commune et la date. La dernière peut porter sur l'immobilier local (ex. « Quelle agence pour acheter, louer ou faire gérer un logement à <commune> ? »), avec une réponse factuelle sur l'accompagnement de l'agence Guy Hoquet Villepreux, sans chiffre.
-- Description de l'image (alt) : décris fidèlement l'illustration (ce sont des illustrations, pas des photos) avec la commune et la date.
+- Description de l'image (alt) : décris fidèlement le visuel (fond bleu nuit, titre en blanc, pictogramme au trait, date en bleu) avec la commune et la date. Ce sont des illustrations, pas des photos.
 - SEO : meta_title de 50 à 60 caractères (mot clé principal au début), meta_description de 150 à 160 caractères, 6 à 8 mots clés : la commune, le nom de l'événement, et 2 mots clés immobiliers liés à la commune, en alternant d'un article à l'autre parmi « agence immobilière <commune> », « immobilier <commune> », « location <commune> », « gestion locative <commune> », « estimation <commune> ». Compte les caractères avec un script (python len) avant d'enregistrer, et corrige ce qui sort des bornes. Vérifie aussi le nombre de mots du contenu.
 - Sources : 1 à 4, chacune avec un libellé lisible et l'URL https réellement consultée.
 - Maillage : titre du bloc (« À lire aussi autour de Villepreux », ou une variante adaptée à la commune) et 3 articles proches, en priorité des articles déjà publiés (`publie: true`), sinon des articles de la même édition ou des éditions récentes.
 
 ## 5. Visuels
 Prépare un fichier specs.json : une entrée par article
-`{"slug": "...", "ville": "...", "titre_court": "≤ 32 caractères", "sous_titre": "lieu", "date_label": "5 – 6 décembre 2026", "theme": "..."}`
-Thèmes possibles : noel, noel-chateau, noel-feu, solidarite, train, concert, spectacle, sport, brocante, nature. Varie les thèmes d'un article à l'autre quand c'est possible.
+`{"slug": "...", "ville": "...", "titre_court": "≤ 28 caractères", "sous_titre": "lieu", "date_label": "5 – 6 décembre 2026", "theme": "..."}`
+Le générateur applique le design system : fond bleu nuit, titre en Montserrat Bold capitales, pictogramme blanc, un seul accent bleu vif (la date), logo ou signature en haut à droite. Ne change pas ces couleurs. titre_court : court et lisible sur téléphone, sans la commune (elle est déjà au-dessus du titre).
+Thèmes (pictogramme) : noel, concert, spectacle, solidarite, train, sport, brocante, marche, nature, maison (habitat, énergie, urbanisme), expo. Varie les thèmes d'un article à l'autre quand c'est possible.
 Lance `node visuels.mjs specs.json sortie` (Chromium et Playwright sont préinstallés : ne les réinstalle pas). Tu obtiens 4 images par article : visuel-desktop 1440x745, visuel-mobile 750x1000, vignette 390x252, image-faq-desktop 1440x745. Regarde au moins une image (Read) pour vérifier que le texte n'est pas coupé. Sinon, raccourcis titre_court et relance.
 Envoie toutes les images : Artifact, url ci-dessus, `asset: true`, `file_paths` (25 maximum par appel). Note l'id et l'url « /_blob/… » de chacune.
 
