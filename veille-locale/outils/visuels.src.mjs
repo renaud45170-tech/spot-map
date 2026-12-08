@@ -55,7 +55,7 @@ function logoHtml(size) {
   const p = [process.env.VISUEL_LOGO, join(ICI, "logo-blanc.png"), join(ICI, "logo-blanc.svg")].find((f) => f && existsSync(f));
   if (p) {
     const type = extname(p).toLowerCase() === ".svg" ? "image/svg+xml" : "image/png";
-    return `<img class="logo" style="height:${size * 2.4}px" src="data:${type};base64,${readFileSync(p).toString("base64")}" alt="">`;
+    return `<img class="logo" style="height:${size * 4.4}px" src="data:${type};base64,${readFileSync(p).toString("base64")}" alt="">`;
   }
   return `<div class="sig" style="font-size:${size}px"><b>GUY HOQUET</b> VILLEPREUX</div>`;
 }

@@ -6,7 +6,7 @@ Il sert à tout ce que l'agence produit : les articles de la Gazette du lundi et
 
 **Comment vous en servir**
 
-1. Les informations de l'agence sont renseignées ; seule la liste des quartiers de Villepreux reste à préciser (« À COMPLÉTER »).
+1. Les informations de l'agence sont renseignées : équipe, valeurs, phrase qui vous distingue, quartiers et logos.
 2. Déposez ce fichier dans les fichiers de votre projet, avec la charte officielle Guy Hoquet.
 3. Dans les instructions du projet : « Utilise toujours le design system joint. »
 4. La Gazette du lundi l'applique déjà automatiquement, aux articles comme aux visuels.
@@ -16,7 +16,7 @@ Il sert à tout ce que l'agence produit : les articles de la Gazette du lundi et
 - **Nom** : Guy Hoquet Villepreux
 - **Adresse** : 2 bis avenue de Touraine, 78450 Villepreux · 01 76 52 20 14
 - **Métiers** : transaction (achat, vente, estimation), location, gestion locative
-- **Quartiers et communes** : Villepreux en priorité, puis Les Clayes-sous-Bois, Plaisir, Fontenay-le-Fleury et Chavenay. Quartiers de Villepreux, nommés comme vos clients les nomment : À COMPLÉTER
+- **Quartiers et communes** : Villepreux en priorité, puis Les Clayes-sous-Bois, Plaisir, Fontenay-le-Fleury et Chavenay. Quartiers de Villepreux, nommés comme vos clients les nomment : La Haie Bergerie, le Prieuré, le Trianon, les Hauts du Moulin, le Vieux Village et le Val Joyeux
 - **Les conseillers qui apparaissent** : Nicolas Boulay, Christelle Schaller, Elodie Perrodo
 - **L'assistante** : Ophélie Decaudin
 - **Ce qui vous distingue des autres agences de la ville** : « Plus de 50 ans d'expérience immobilière cumulées, à votre disposition avec le sourire en plus ! »
@@ -62,7 +62,7 @@ Lisibilité sur téléphone : un titre court, de grandes lettres, du contraste. 
 
 Place habituelle : en haut à droite, petit. Le logo signe, il ne décore pas.
 
-**Dans la Gazette** : les visuels ont un fond bleu nuit, donc logo blanc en haut à droite. Tant que le fichier du logo blanc (PNG transparent ou SVG) n'est pas installé, la signature « GUY HOQUET VILLEPREUX » est écrite en Montserrat à la même place.
+**Dans la Gazette** : les visuels ont un fond bleu nuit, donc logo blanc en haut à droite (fichier « logo-blanc.png », fond transparent). Les quatre fichiers sont prêts : logo blanc, logo bleu, monogramme GH blanc et monogramme GH bleu.
 
 ## 5. Le ton
 
@@ -71,7 +71,7 @@ Proche et direct. Vouvoiement. Des phrases courtes. Des exemples du quartier.
 - On parle du projet des gens, pas de l'agence.
 - Un conseil, pas une information. L'information est partout, votre avis sur la question ne l'est pas.
 - Les mots des clients : maison, appartement, quartier, budget, travaux. Aucun mot de métier.
-- Le nom du quartier ou de la commune apparaît dans chaque publication.
+- Le nom du quartier ou de la commune apparaît dans chaque publication. À Villepreux, on cite le quartier quand l'événement s'y passe (ex. « au Val Joyeux », « dans le Vieux Village »), jamais un quartier inventé ou approximatif.
 - Une seule demande à la fin, claire : enregistrer, commenter, écrire en message.
 
 Signature des publications : prénom du conseiller, puis Guy Hoquet Villepreux (ex. « Nicolas, Guy Hoquet Villepreux », « Christelle, Guy Hoquet Villepreux », « Elodie, Guy Hoquet Villepreux »).
