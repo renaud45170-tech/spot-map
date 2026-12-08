@@ -6,7 +6,7 @@ Il sert à tout ce que l'agence produit : les articles de la Gazette du lundi et
 
 **Comment vous en servir**
 
-1. Les lignes marquées « À COMPLÉTER » sont les seules qui restent à remplir par l'agence.
+1. Les informations de l'agence sont renseignées ; seule la liste des quartiers de Villepreux reste à préciser (« À COMPLÉTER »).
 2. Déposez ce fichier dans les fichiers de votre projet, avec la charte officielle Guy Hoquet.
 3. Dans les instructions du projet : « Utilise toujours le design system joint. »
 4. La Gazette du lundi l'applique déjà automatiquement, aux articles comme aux visuels.
@@ -17,9 +17,10 @@ Il sert à tout ce que l'agence produit : les articles de la Gazette du lundi et
 - **Adresse** : 2 bis avenue de Touraine, 78450 Villepreux · 01 76 52 20 14
 - **Métiers** : transaction (achat, vente, estimation), location, gestion locative
 - **Quartiers et communes** : Villepreux en priorité, puis Les Clayes-sous-Bois, Plaisir, Fontenay-le-Fleury et Chavenay. Quartiers de Villepreux, nommés comme vos clients les nomment : À COMPLÉTER
-- **Les conseillers qui apparaissent** : À COMPLÉTER (prénoms)
-- **Ce qui vous distingue des autres agences de la ville** : À COMPLÉTER (une phrase, la vôtre)
-- **Vos valeurs** : À COMPLÉTER (deux ou trois, en vos mots)
+- **Les conseillers qui apparaissent** : Nicolas Boulay, Christelle Schaller, Elodie Perrodo
+- **L'assistante** : Ophélie Decaudin
+- **Ce qui vous distingue des autres agences de la ville** : « Plus de 50 ans d'expérience immobilière cumulées, à votre disposition avec le sourire en plus ! »
+- **Vos valeurs** : Engagement, Transparence, Accompagnement
 
 Ces lignes sont la seule partie que personne ne peut écrire à votre place. Le reste est la marque, il est déjà posé.
 
@@ -73,9 +74,11 @@ Proche et direct. Vouvoiement. Des phrases courtes. Des exemples du quartier.
 - Le nom du quartier ou de la commune apparaît dans chaque publication.
 - Une seule demande à la fin, claire : enregistrer, commenter, écrire en message.
 
-Signature des publications : prénom du conseiller, puis Guy Hoquet Villepreux.
+Signature des publications : prénom du conseiller, puis Guy Hoquet Villepreux (ex. « Nicolas, Guy Hoquet Villepreux », « Christelle, Guy Hoquet Villepreux », « Elodie, Guy Hoquet Villepreux »).
 
-Signature des articles du site : « Article rédigé par l'agence Guy Hoquet Villepreux », ou par le prénom du conseiller suivi de Guy Hoquet Villepreux une fois les prénoms renseignés.
+Les valeurs se montrent, elles ne se récitent pas : **engagement** (on suit le projet jusqu'au bout), **transparence** (on dit ce qui est vérifié, et seulement ça), **accompagnement** (un conseil concret à chaque étape).
+
+Signature des articles du site : « Article rédigé par l'agence Guy Hoquet Villepreux ». Un article n'est signé du prénom d'un conseiller que si ce conseiller l'a réellement relu ou écrit.
 
 ## 6. Les sujets
 
