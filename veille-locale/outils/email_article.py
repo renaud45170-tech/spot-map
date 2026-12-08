@@ -5,7 +5,7 @@ Produit sortie_dir/email.html, email.txt, sujet.txt, pieces.json (chemin + nom d
 import json, sys, os, html, re, hashlib
 
 AGENCE = {"nom": "Guy Hoquet Villepreux", "adresse": "2 bis avenue de Touraine, 78450 Villepreux", "telephone": "01 76 52 20 14",
-          "texte": "Notre équipe accompagne vos projets d'achat, de vente et d'estimation à Villepreux, Les Clayes-sous-Bois, Plaisir, Chavenay et Fontenay-le-Fleury."}
+          "texte": "Achat, vente, estimation, location et gestion locative : notre équipe vous accompagne à Villepreux, Les Clayes-sous-Bois, Plaisir, Chavenay et Fontenay-le-Fleury."}
 PJ = [("desktop", "visuel-desktop_1440x745", "01_Visuel-desktop_1440x745.jpg", "Visuel (desktop)"),
       ("mobile", "visuel-mobile_750x1000", "03_Visuel-mobile_750x1000.jpg", "Visuel mobile"),
       ("vignette", "vignette_390x252", "04_Vignette_390x252.jpg", "Vignette"),
